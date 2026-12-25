@@ -1,4 +1,4 @@
-# Brawl Coach 3.5
+# Brawl Coach 3.6
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -15,7 +15,7 @@ Open the installed app online, then close and reopen it to refresh the offline s
 
 GitHub Actions checks https://brawlzone.net/ranked and its map pages, https://brawlzone.net/ranked/stats and https://supercell.com/brawlstars/en/blog/ every six hours. The PWA reads the main branch feed on launch and hourly. Timestamps describe retrieval. Check original sources for sampling limitations and patch scope. The season 52 list is a dated offline fallback.
 
-In Blend and All Ranked, adjusted map rates and observed counter and trio records supplement tactical rules. Blend also uses all-map Mythic+ ban rates. Community figures older than 24 hours stop affecting recommendations. CSV rows override feed weighting on that map. Roles and terrain drive estimates when observations are missing. Estimates are labeled in Tiers. Trio coverage rates four composition checks. Actual results are shown separately.
+In all built-in Ranked views except Diamond, adjusted map rates and observed counter and trio records supplement tactical rules. Blend also uses all-map Mythic+ ban rates. BrawlZone figures older than 24 hours stop affecting recommendations. CSV rows override feed weighting on that map. Roles and terrain drive estimates when observations are missing. Estimates are labeled in Tiers. Trio coverage rates four composition checks. Actual results are shown separately.
 
 Build suggestions use the available catalog and tactical keywords, with limited offline defaults. BrawlTools provides optional profile and recent battle data at https://api.brawltools.net/docs. Sync sends the public tag to BrawlTools directly. No keys or credentials are needed. Battle timestamps prevent double counting across syncs. Tracked results can miss games and exclude undecided results from win rates. The manual log stays separate. Local storage is device specific.
 
@@ -37,7 +37,7 @@ The draft scorer checks remaining answers, lane and objective coverage, overlapp
 
 Run `node verify.cjs` at repository root. It exercises both draft orders and partial historical scenarios from public reports. Unknown maps are left unscored in those scenarios. Tests check behavior and cannot measure win-rate improvements.
 
-Player sync queries BrawlTools from the device. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
+Player sync uses Brawl Coach Lookup with a direct BrawlTools fallback. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
 
 The wordmark uses outlined Barlow Condensed. The separate 512px star emblem and the QR linking to the unchanged Pages address are in this folder.
 
@@ -60,7 +60,7 @@ Draft reviews used English automatic captions from SpenLC (ESl7HUWOpps, 2m38), C
 ## V3.4
 Practice uses four partial reconstructions (one World Finals discussion and three creator reviews). The explanations are tactical interpretations. Counters separates featured BrawlZone pair shifts from directional role estimates. Plan uses the active map, pick order, visible lineup and protected pick. The coverage counts are rule-based. Optional personalization in Plan only applies to ally picks with a synced profile less than 24 hours old. Form uses the last 50 manually tagged non-draw games per brawler with a minimum of ten.
 
-Blend adds bounded Brawl Time Ninja Ranked top-three map advantage and overall ban bonuses when the dated secondary sample is under 72 hours old. The December 24 seed covers 18 maps. https://brawltime.ninja/tier-list/ranked is checked during feed refresh. Missing map entries are neutral. CSV overrides and specific rank filters bypass this supplement. Tier lists retain the BrawlZone method. Trends retain up to 32 snapshots, comparing adjusted rates on shared top lists with 100+ decisions per map in each sample. Selection bias and overlapping samples apply. This cannot measure the causal effect of a patch.
+Blend adds bounded Brawl Time Ninja Ranked top-three map advantage and overall ban bonuses when the dated secondary sample is under 72 hours old. The December 25 seed covers 18 maps for advantage and 24 for bans. https://brawltime.ninja/tier-list/ranked is checked during feed refresh. Missing map entries are neutral. CSV overrides and Diamond bypass this supplement. Tier lists retain the BrawlZone method. Trends retain up to 32 snapshots, comparing adjusted rates on shared top lists with 100+ decisions per map in each sample. Selection bias and overlapping samples apply. This cannot measure the causal effect of a patch.
 
 ## V3.5 navigation and layout
 
@@ -75,3 +75,11 @@ Tap the map to change it. The draft heading has shortcuts to Ban plan and Tier l
 The 12-column layout caps at 1240px with five columns for the match and seven for the roster. On larger screens the three quick suggestions apply a selection directly. On small screens use Top bans or Top picks, or open Coach for explanations. The active turn sticks while the roster scrolls. Layout QA lives in qa/layout.html at the repository root. Run node qa/navigation.cjs from the repository root to check the main routes, shortcuts and draft preservation.
 
 Coach shows whether a suggestion used a CSV row, BrawlZone data, Brawl Time Ninja data, both community sources or only tactical rules. These describe available inputs. They do not measure predictive accuracy. The header shows Ranked check age when data checks pass and otherwise flags limited coverage. Open Data status for timestamps by source.
+
+## V3.6 draft intelligence
+
+- Choose Data & settings → Rank sample → Masters for the published Masters to Pro cohort. Blend also prioritizes that cohort. Broad map win rates, direct counters and trio results are labeled all ranks. Placements have no published bracket counts. Missing a top list never counts as a loss.
+- Open Coach to see evidence, risks and team needs. Blind picks put less weight on generic class bonuses. The final pick prioritizes observed counters and missing objectives. Double throwers, tanks into two tank answers, unprotected artillery into dive, and teams missing Heist damage or open-lane range move behind viable alternatives. These checks are tactical estimates.
+- High confidence requires two recent map signals, at least 500 all-rank decisions and direct evidence for every known opponent or protected pick. Medium indicates partial evidence. Low includes unsupported or risky choices. No confidence label estimates the probability of winning. Manual results in Player remain separated from synced battles.
+- BrawlZone supplies Ranked map lists, sampled matchup direction, trios and Mythic+ bans with a 24-hour limit including reported lag. Brawl Time Ninja supplies Ranked map advantage and bans for up to 72 hours from each page date. GitHub attempts updates every six hours. Partial data is normal when a request fails. Brawlify provides catalog data. Supercell posts and historical practice scenarios are references and do not give picks a score.
+- Profile sync preserves prior history when battles are missing. Retry within five minutes after a partial sync to query just the log. Opt-in personal scoring uses up to 50 tracked Ranked decisions per brawler in 14 days after 10 decisions, otherwise manual decisions under the same limits. A date supplied by the provider must be recent for personalization. Never put credentials in this static site.

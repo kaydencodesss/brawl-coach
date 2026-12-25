@@ -7,7 +7,7 @@ class Page(HTMLParser):
  def __init__(self,url):
   super().__init__()
   self.links=[]; self.words=[]; self.skip=False; self.anchor=None
-  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.0 personal fan project'}),timeout=20) as r:
+  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.6 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=20) as r:
    self.feed(r.read(7000000).decode('utf8','replace'))
   self.text=' '.join(' '.join(self.words).split())
  def handle_starttag(self,t,a):
@@ -35,7 +35,7 @@ try:
  p=Page('https://brawlzone.net/ranked')
  print(p.text[420:670])
  age=re.search(r'Sampled ([^•]{1,36}?(?:ago|just now))',p.text,re.I)
- if age and re.search('day|week|month',age[1]):raise ValueError('Old sample')
+ if not age or not re.search('minute|hour|second|just now',age[1],re.I):raise ValueError('Missing or stale sample clock')
  season=int(re.search(r'season\s+(\d+)',p.text,re.I)[1])
  data={}
  for href,name in p.links:
@@ -104,32 +104,66 @@ try:
    links[u]=title
  if links:save('news',list(links.items())[:8])
 except Exception as e:print('News unavailable',e)
-# One ranked index request, no player data. Parse linked map and brawler names only.
-def ninja(page):
- stamp=re.search(r'Best Brawlers in Ranked\s*\(Updated (\w+ \d{1,2})\)',page.text)
+# Independently date the secondary index and each map. Only follow known map URLs.
+def ninja_date(page,index=False):
+ text=page.text
+ heading='Best Brawlers in Ranked' if index else r'Best Brawlers for [^()]{1,100}'
+ stamp=re.search(heading+r'\s*\(Updated (\w+ \d{1,2})\)',text)
  if not stamp:raise ValueError('No dated ranking')
  today=datetime.datetime.fromisoformat(now).date()
  day=datetime.datetime.strptime(stamp[1]+' '+str(today.year),'%b %d %Y').date()
  if day>today+datetime.timedelta(days=1):day=day.replace(year=day.year-1)
  if not 0<=(today-day).days<=2:raise ValueError('Outside freshness window')
- rows={};bans={};active=None
+ return day.isoformat()+'T00:00:00Z'
+
+def ninja_bans(page):
+ block=page.text.rpartition('Most banned in Ranked')[2].split('Show all')[0]
+ bans={}
+ for i,b,pct in re.findall(r'(?:^|\s)([1-6])\s+([\w. &\x27-]{1,26}?)\s+([\d.]+)\s*%',block):
+  if 0<float(pct)<=100:bans[b]=float(pct)
+ if len(bans)<3:raise ValueError('Incomplete ban table')
+ return bans
+
+def ninja(page):
+ from urllib.parse import unquote
+ import time
+ checked=ninja_date(page,True)
+ names={re.sub('[^a-z0-9]','',m.lower()):m for m in out['ranked']['value']['maps']}
+ rows={};links={};active=None
  for href,title in page.links:
-  path=urlparse(href).path.rstrip('/')
+  u=urljoin('https://brawltime.ninja/',href)
+  parsed=urlparse(u)
+  if parsed.netloc!='brawltime.ninja' or parsed.scheme!='https':continue
+  path=parsed.path.rstrip('/')
   if '/map/' in path:
-   slug=re.sub('[^a-z0-9]','',title.lower())
-   active=next((m for m in out['ranked']['value']['maps'] if slug==re.sub('[^a-z0-9]','',m.lower())),None)
+   slug=re.sub('[^a-z0-9]','',unquote(path.split('/')[-1]).lower())
+   active=names.get(slug)
+   if active and re.fullmatch('/tier-list/mode/[a-z-]+/map/[^/]+',path):
+    links[active]='https://brawltime.ninja'+path
    continue
   if '/brawler/' not in path:continue
-  who=path.split('/')[-1].replace('-',' ')
+  who=unquote(path.split('/')[-1]).replace('-',' ')
   hit=re.fullmatch(r'\+([\d.]+)\s*%',title.strip())
-  if active and hit and 0<float(hit[1])<=50:
-   rows.setdefault(active,{})[who]=float(hit[1])
- block=page.text.partition('Most banned in Ranked Brawler')[2] or page.text.rpartition('Most banned in Ranked')[2]
- for i,b,pct in re.findall(r'(?:^|\s)([1-6])\s+([\w. &\x27-]{1,26}?)\s+([\d.]+)\s*%',block.split('Show all')[0]):
-  if 0<float(pct)<=100:bans[b]=float(pct)
+  if active and hit and 0<float(hit[1])<=50:rows.setdefault(active,{})[who]=float(hit[1])
  good={m:list(r.items())[:3] for m,r in rows.items() if len(r)>=3}
- if len(good)<6 or len(bans)<3:raise ValueError('Incomplete ranked index')
- out['ninja']={'checked':day.isoformat()+'T00:00:00Z','value':dict(maps=good,bans=bans)}
+ if len(good)<6:raise ValueError('Incomplete ranked index')
+ previous=out.get('ninja',{})
+ if previous.get('checked','')>checked:raise ValueError('Older index')
+ local=dict(previous.get('value',{}).get('byMap',{}))
+ out['ninja']={'checked':checked,'value':dict(maps=good,bans=ninja_bans(page),byMap=local)}
+ end=time.monotonic()+75
+ for m,u in list(links.items())[:32]:
+  if time.monotonic()>end:break
+  try:
+   time.sleep(.65)
+   detail=Page(u)
+   stamp=ninja_date(detail)
+   if stamp>=local.get(m,{}).get('checked',''):
+    local[m]=dict(checked=stamp,bans=ninja_bans(detail),url=u)
+  except Exception as e:
+   print('Secondary map',m,e)
+   if getattr(e,'code',None) in (403,429):break
+ print('Secondary maps',len(good),'ban tables',len(local))
 try:ninja(Page('https://brawltime.ninja/tier-list/ranked'))
 except Exception as e:print('Secondary rankings unavailable',e)
 # Retain a rolling series of like-for-like map results across feed updates.
@@ -142,7 +176,7 @@ if out.get('ranked',{}).get('checked')==now:
 out['attempt']=now
 path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
 try:
- with urlopen(Request('https://api.brawlify.com/v1/brawlers',headers={'User-Agent':'BrawlCoach/3.0 personal fan project'}),timeout=15) as r:
+ with urlopen(Request('https://api.brawlify.com/v1/brawlers',headers={'User-Agent':'BrawlCoach/3.6 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=15) as r:
   items=json.load(r)['list']
   gear={str(b['id']):[[[i['name'],i.get('description','')[:320]] for i in b[k]] for k in ('gadgets','starPowers')] for b in items if b.get('gadgets') and b.get('starPowers')}
   if len(gear)>80:save('gear',gear)

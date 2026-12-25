@@ -59,7 +59,7 @@ for(const b of roster)counters(b.name,true);
 planner();trends();assert.equal(JSON.stringify(state),beforePractice);
 assert(!validPair(['Bo','bo',100]));
 assert.deepEqual(movements({maps:{X:[['Bo',500,50]]}},{maps:{X:[['Bo',600,52]]}})[0].delta,2);
-feed.ninja={checked:now,value:ninjaSeed.value};
+feed.ninja={checked:now,value:{...ninjaSeed.value,maps:{...ninjaSeed.value.maps,'Flaring Phoenix':[['Grom',7.5]]}}};
 state.rank='Blend';state.plan=null;
 let open34=replay('Knockout','Flaring Phoenix',[],[],6);
 assert(rated(open34,'Grom').why.some(x=>x.includes('Ninja')));
@@ -73,6 +73,38 @@ state.target=9;assert(!rated(analysis(),'Colt').why.some(x=>x.includes('Your for
 save('personal_PYY',false);save('bc3tag','');save('player3_PYY',{games:[],history:[],manual:[]});
 delete feed.ninja;
 console.log('Practice, counters, plans, trends and opt-in fixtures passed');
+state.rank='Masters';
+const mapTest="Belle's Rock";
+let opts36=replay('Knockout',mapTest,[],[],6);
+assert(rated(opts36,'Grom').risks.some(s=>s.includes('Dive picks')));
+assert(rated(replay('Knockout',mapTest,['Barley'],[],7),'Grom').unsafe);
+assert(rated(replay('Brawl Ball','Center Stage',[],['Colette','Gale'],6),'Frank').unsafe);
+assert(rated(replay('Heist','Bridge Too Far',['Gene','Gus'],['Bibi','Edgar','Piper']),'Poco').unsafe);
+assert(rated(replay('Bounty','Shooting Star',['Buzz','Bull'],[]),'Jacky').unsafe);
+assert(!replay('Heist','Bridge Too Far',['Gene','Gus'],['Bibi','Edgar','Piper']).slice(0,3).some(x=>x.unsafe));
+const old36=new Date(Date.now()-4*864e5).toISOString();
+feed.ninja={checked:now,value:{...ninjaSeed.value,byMap:{[mapTest]:{checked:now,bans:{Edgar:61.5,Gene:13,Bea:5},url:'https://brawltime.ninja/tier-list/mode/knockout/map/Belle%27s-Rock'}}}};
+assert(rated(replay('Knockout',mapTest,[],[],0),'Edgar').why.some(s=>s.includes('61.5% banned here')));
+$('coach').onclick();assert($('body').innerHTML.includes('confidence'));meta(1);assert($('body').innerHTML.includes('61.5%'));closePanel();
+assert(assess({record:['Edgar',500,55],placements:[{wr:51}],boost:true,hits:1,total:1}).level==='High');
+assert(assess({record:['Edgar',500,55],placements:[{wr:51}],boost:true,hits:0,total:1}).level==='Low');
+feed.ranked.checked=old36;feed.details.checked=old36;
+assert(!canWeight());assert(!tierSignals().length);
+feed.ranked.checked=feed.details.checked=now;
+const seedDate=ninjaSeed.value.byMap[mapTest].checked;
+ninjaSeed.value.byMap[mapTest].checked=feed.ninja.value.byMap[mapTest].checked=old36;
+assert(!mapBans());assert(!rated(analysis(),'Edgar').why.some(s=>s.includes('banned here')));
+ninjaSeed.value.byMap[mapTest].checked=seedDate;
+for(const m of rotation()){
+ replay(m.mode,m.name,[],[],6);
+ const pair=detail()?.vs?.[0];if(!pair)continue;
+ const [w,l]=pair;
+ const a=rated(replay(m.mode,m.name,[],[l],6),findB(w).name);
+ assert(a.why.some(s=>s.startsWith('Favorable vs ')));
+ assert(a.evidence.notes.includes('1/1'));
+}
+delete feed.ninja;state.rank='Blend';
+console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed');
 let signals=0, matchups=0, trios=0;
 for(const m of rotation()){
  state.mode=m.mode;state.map=m.name;state.rank='Blend';
@@ -138,6 +170,24 @@ retryAt=0;
  assert.equal(storedPlayer('PYY').info.trophies,333);
  fetch=async(url,opts)=>{if(url===lookupHost+'/lookup')throw Error('offline');return {ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}}};
  $('tag').value='#PYY';await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
+assert.equal(profileData({tag:'#PYY',data:{player:{trophies:100}}},'PYY').trophies,100);
+let transport=0;
+fetch=async(url,opts)=>{
+ transport++;
+ if(url===lookupHost+'/lookup')return {ok:false,status:503};
+ return {ok:true,json:async()=>url.endsWith('battlelog')?{data:{battleLog:{items:[battle]}}}:{tag:'#PYY',data:{trophies:334}}}
+};
+await resolvePlayer();assert.equal(transport,4);assert.equal(storedPlayer('PYY').info.trophies,334);
+fetch=async()=>({ok:true,json:async()=>({tag:'#PYY',timestamp:Date.now()-3*864e5,data:{trophies:111}})});
+await resolvePlayer();assert.equal(storedPlayer('PYY').info.trophies,334);
+let profiles=0,logs=0;
+fetch=async(url,opts)=>{
+ const log=opts.body.startsWith('battles:');
+ if(log)logs++;else profiles++;
+ return {ok:true,json:async()=>log?{items:logs===1?[]:[battle]}:{tag:'#PYY',data:{trophies:335}}}
+};
+await resolvePlayer();assert(storedPlayer('PYY').awaitingLog);assert.equal(storedPlayer('PYY').games.length,1);
+await resolvePlayer();assert.equal(profiles,1);assert.equal(logs,2);assert.equal(storedPlayer('PYY').awaitingLog,false);
  let calls=0;
  fetch=async()=>{calls++;return {ok:false,status:429,headers:{get:()=> '3600'}}};
  await resolvePlayer();await resolvePlayer();assert.equal(calls,1);
