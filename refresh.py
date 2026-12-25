@@ -36,8 +36,37 @@ try:
   if '/maps/' not in href or not name or len(name)>45:continue
   match=re.search(re.escape(name)+r'.{0,80}?([\d,]+) ranked battles.{0,55}?brawlers seen(.{0,450}?)Best trio',p.text,re.I)
   if not match:continue
-  rows=re.findall(r'[123]\s+([\w.& -]{2,28}?)\s+([\d,]+) battles here\s*([\d.]+)\s*%',match[2])
+  rows=re.findall(r'(?<![\d.])[123]\s+([\w.& -]{2,28}?)\s+([\d,]+) battles here\s*([\d.]+)\s*%',match[2])
   if rows:data[name]=[[b,int(n.replace(',','')),float(w)] for b,n,w in rows]
+ import time
+ details={}
+ for href,name in p.links:
+  if name not in data or name in details or not href.startswith('/maps/'):continue
+  try:
+   time.sleep(.45)
+   u='https://brawlzone.net'+href
+   page=Page(u)
+   t=page.text
+   if not details:print(u,t[:700],t[t.find('Best Ranked trios'):][:950])
+   picks=[]
+   for _,s in page.links:
+    m=re.match(r"^\d+\s+(.{1,32}?)\s+([\d,]+) decided battles\s*·\s*([\d.]+)\s*%\s*raw\s*([\d.]+)",s)
+    if m:picks.append([m[1],int(m[2].replace(',','')),float(m[4]),float(m[3])])
+   trios=[]
+   for a,n,players,w in re.findall(r"\b[1-5]\s+([\w.' &-]+ · [\w.' &-]+ · [\w.' &-]+)\s+([\d,]+) games · ([\d,]+) players\s*([\d.]+)",t):
+    trios.append([a.strip().split(' · '),int(n.replace(',','')),float(w)])
+   vs=[]
+   section=t.partition('than usual.')[2].partition('Only matchups')[0]
+   for a,v,b,n,d in re.findall(r"([\w.' &-]+?) (beats|loses to) ([\w.' &-]+?) ([\d,]+) battles here\s*([+−-]\s*[\d.]+)",section):
+    pair=[a.strip(),b.strip()]
+    if v=='loses to':pair.reverse()
+    vs.append(pair+[int(n.replace(',','')),d.replace(' ','')])
+   if len(picks)>=3:
+    data[name]=picks
+    details[name]=dict(url=u,trios=trios,vs=vs)
+  except Exception as e:print(name,e)
+ print('Detailed maps',len(details))
+ if details:save('details',details)
  if len(data)>=12:save('ranked',{'season':season,'maps':data})
  else:print('Incomplete map sample',len(data))
 except Exception as e:print('Ranked unavailable',e)
