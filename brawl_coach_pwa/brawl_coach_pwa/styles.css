@@ -133,3 +133,25 @@ dialog{position:fixed;inset:auto 0 0 0;width:100%;max-width:100%;margin:auto;bor
 .spot .face{width:52px;height:52px;flex:none}.spot small{font-size:10px;color:var(--purple)}.spot p{margin:7px 0 0;font-size:12px}
 @media(max-width:380px){#filter,#quick{font-size:12px;padding:0 8px}#filter svg{display:none}#plan,#skip{font-size:12px}#mapTabs button{padding:0 7px}}
 @media(max-height:490px){.mapControls{position:static}}
+nav.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px;margin-bottom:10px}
+.tools button,.lab button{min-height:42px;border:1px solid #393542;background:#1b1921;border-radius:11px;color:#edeaf7;font-size:13px;padding:5px}
+.tools button:first-child,.lab button.active{background:#392060;border-color:#8751eb;color:white}
+#health:before{content:'';display:inline-block;width:7px;height:7px;background:#efb765;border-radius:50%;margin-right:4px}
+#health[data-ok=yes]:before{background:#52e0ae}
+.lab{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.lab select,.lab input{display:block;width:100%;background:#23202b;color:white;border:1px solid #514565;padding:10px;border-radius:10px;font-size:16px;margin:9px 0}
+.lab .tabs{display:flex;gap:4px;margin:12px 0}
+.tabs button{flex:1}
+.lab h3{font-size:17px;margin:18px 0 7px}
+.lab .stat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #322e3b}
+.stat .face{width:40px;height:40px;flex:none}
+.stat strong{margin-left:auto;color:#d0abff}
+.lab .box{padding:14px;border:1px solid #513677;border-radius:14px;background:linear-gradient(135deg,#301952,#1c1726);margin:10px 0}
+.lab summary{cursor:pointer;padding:12px 0;font-weight:bold}
+.lab small{color:#c0b8ce;letter-spacing:0;font-size:12px}
+.lab .tier{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tier div{min-width:0;text-align:center;font-size:11px}
+.tier .face{width:100%;aspect-ratio:1;border-radius:9px}
+.lab a{color:#d4baff}
+.tier .face{height:auto}.box .face{width:56px;height:56px;flex:none}
+.lab .stat strong{flex-shrink:0;max-width:48%;text-align:right}

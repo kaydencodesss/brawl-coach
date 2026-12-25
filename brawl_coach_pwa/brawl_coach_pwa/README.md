@@ -1,12 +1,6 @@
-# Brawl Coach 2.2
+# Brawl Coach 3.0
 
-Personal, tap-based Ranked draft assistant for iPhone and desktop. No sign-in or paid API is required.
-
-## Update an existing installation
-
-Use the folder containing your working V2 index.html and roster.js. Extract the update on your PC. In GitHub's upload page for that folder, drag the five files inside the extracted folder, then commit to main. Keep the existing address and Pages settings. This update also works directly on V2.0. It needs the existing fonts, icons, manifest, template, map banner and roster. It is not a new standalone site. For a clean install use the full V2.0 package first.
-
-Wait for the Pages deployment, open the Home Screen app online, close it completely and reopen it. The header now says Maps and the footer shows V2.2. Do not clear site data to update. The draft and imported stats keep their V2 storage keys. Installing another copy can create separate storage.
+Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
 ## Using the board
 
@@ -19,11 +13,11 @@ Wait for the Pages deployment, open the Home Screen app online, close it complet
 
 ## Sources and scoring
 
-The December 2026 Season 52 list was checked against https://brawlhub.co/ranked/ranked-brawl-stars-guide/ and https://brawlzone.net/ranked . The full catalog contains older maps too. For official Ranked changes see https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/ .
+GitHub Actions checks https://brawlzone.net/ranked and its map pages, https://brawlzone.net/ranked/stats and https://supercell.com/brawlstars/en/blog/ every six hours. The PWA reads the main branch feed on launch and hourly. Timestamps describe retrieval. Check original sources for sampling limitations and patch scope. The season 52 list is a dated offline fallback.
 
-Coach displays one community-sampled win rate and battle count per listed map from BrawlZone in December 2026. This is a partial historical reference with no automatic refresh. These estimates are not win probabilities for your draft. Settings optionally adds a limited bonus for that featured brawler in Blend or All Ranked. This is off by default and bypassed when a CSV has rows for the map and mode. The bonus is capped at 1.6 points and attenuated for smaller samples. A missing result does not imply a poor win rate. The Win rate sort uses imported rows only.
+In Blend and All Ranked, adjusted map rates and observed counter and trio records supplement tactical rules. Blend also uses all-map Mythic+ ban rates. Community figures older than 24 hours stop affecting recommendations. CSV rows override feed weighting on that map. Roles and terrain drive estimates when observations are missing. Estimates are labeled in Tiers. Trio coverage rates four composition checks. Actual results are shown separately.
 
-Mode preferences, tactical map labels, sightlines, cover, scouting, objective damage, specific ability categories and opposing roles are hand-written heuristics. Neither counters nor synergies are measured probabilities. Ban rules consider first side and an optional protected pick. Ties sort alphabetically. Draft review reports role gaps. Some brawlers have only generic rules. Balance changes can make advice stale.
+Build suggestions use the available catalog and tactical keywords, with limited offline defaults. BrawlTools provides optional profile and recent battle data at https://api.brawltools.net/docs. Sync sends the public tag to BrawlTools directly. No keys or credentials are needed. Battle timestamps prevent double counting across syncs. Tracked results can miss games and exclude undecided results from win rates. The manual log stays separate. Local storage is device specific.
 
 Use stats-template.csv with map, mode, brawler, win_rate and sample_size. Rates are percentages between 0 and 100. pick_rate is retained for compatibility. Use All Ranked or blank for overall data. Other supported rank labels are Diamond, Mythic, Legendary and Masters. Use one source and time window. Context rows use counter for the opponent and ally for a teammate. Imports replace prior stats. Export before replacing if needed. Use only data you have permission to use.
 
