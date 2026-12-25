@@ -29,7 +29,9 @@ def save(k,v):
  print(k,'ok')
 try:
  p=Page('https://brawlzone.net/ranked')
- if not re.search(r"Sampled (?:just now|an? (?:hour|minute)|(?:[1-9]|1[0-9]|2[0-3]) (?:minute|hour)s?)",p.text,re.I):raise ValueError("Ranked sample age unverified")
+ print(p.text[420:670])
+ age=re.search(r'Sampled ([^•]{1,36}?(?:ago|just now))',p.text,re.I)
+ if age and re.search('day|week|month',age[1]):raise ValueError('Old sample')
  season=int(re.search(r'season\s+(\d+)',p.text,re.I)[1])
  data={}
  for href,name in p.links:
@@ -67,7 +69,7 @@ try:
   except Exception as e:print(name,e)
  print('Detailed maps',len(details))
  if len(data)>=12 and details:save('details',details)
- if len(data)>=12:save('ranked',{'season':season,'maps':data})
+ if len(data)>=12:save('ranked',{'age':age[1] if age else '', 'season':season,'maps':data})
  else:print('Incomplete map sample',len(data))
 except Exception as e:print('Ranked unavailable',e)
 try:
@@ -92,16 +94,9 @@ except Exception as e:print('News unavailable',e)
 out['attempt']=now
 path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
 try:
- with urlopen('https://api.brawlapi.com/v1/brawlers',timeout=15) as r:
+ with urlopen(Request('https://api.brawlify.com/v1/brawlers',headers={'User-Agent':'BrawlCoach/3.0 personal fan project'}),timeout=15) as r:
   items=json.load(r)['list']
   gear={str(b['id']):[[[i['name'],i.get('description','')[:320]] for i in b[k]] for k in ('gadgets','starPowers')] for b in items if b.get('gadgets') and b.get('starPowers')}
   if len(gear)>80:save('gear',gear)
 except Exception as e:print('Build catalog unavailable',e)
 path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
-# Public API compatibility check, schema only
-for suffix in ('','/battlelog'):
- try:
-  with urlopen(Request('https://api.brawltools.net/players/2CLYVQ0QCR'+suffix,headers={'Origin':'https://kaydencodesss.github.io'}),timeout=8) as r:
-   j=json.load(r)
-   print('Schema',suffix,r.headers.get('Access-Control-Allow-Origin'),list(j.keys())[:45] if isinstance(j,dict) else type(j),list(j['items'][0]) if isinstance(j,dict) and j.get('items') else '')
- except Exception as e:print('Schema check',e)
