@@ -547,7 +547,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.2 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.2.1 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
@@ -700,7 +700,24 @@ $('notes').onclick=()=>{
  lab('Patch notes','<small>SUPERCELL · Checked '+dateLabel(feed.news?.checked)+'</small>'+box(posts.length?link(...posts[0]):link(blog,'Check latest news'))+
  '<p>Latest matching post on the official blog. New links refresh automatically. The highlights below are dated and reviewed separately.</p><h3>November 11, 2026 · Ranked</h3><p>Draft controls changed for picks and bans. Season resets now drop players two ranks instead of six.</p><h3>Buffs</h3>'+line('Hank · HP','5,500 → 6,000')+line('Shelly · main attack','300 → 340')+line('Shelly · Super','320 → 360')+'<h3>Nerfs</h3>'+line('Shade · HP','3,700 → 3,400')+line('Amber · Dancing Flames','14s → 20s')+line('Amber · Fire Starters','24s → 28s')+'<p>'+link(blog+'game-updates/release-notes-november-2026/','Full November changes')+'</p>'+posts.slice(1).map(x=>'<p>'+link(...x)+'</p>').join('')+link(blog,'All official news'))
 };
-let syncSeq=0, pending='', retryAt=0;
+let syncSeq=0, pending='', retryAt=Number(read('bc3retry',0))||0, resetTimer;
+function cooldownText(){
+ const left=Math.ceil((retryAt-Date.now())/1000);
+ return 'BrawlTools rate limit. '+(left<60?'Try again in '+Math.max(1,left)+' seconds.':'Try again after '+new Date(retryAt).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'.')
+}
+function showCooldown(){
+ clearTimeout(resetTimer);
+ const btn=$('lookup');
+ if(!btn||pending)return;
+ const wait=retryAt-Date.now();
+ btn.disabled=wait>0;
+ btn.textContent=wait>0?'Sync temporarily paused':'Sync profile & recent matches';
+ if(wait>0){
+  const hint=$('rateHint');
+  if(hint)hint.textContent=cooldownText()+' Saved results and imports are available.';
+  resetTimer=setTimeout(showCooldown,Math.min(wait+100,2147483000))
+ }else if($('rateHint'))$('rateHint').textContent=''
+}
 function cleanTag(raw){
  let s=String(raw??'').normalize('NFKC').trim();
  if(/^https?:/i.test(s)){
@@ -745,9 +762,10 @@ function normalizeGames(raw,id){
 }
 function lookupError(status,retry){
  if(status===429){
-  const seconds=Number(retry)||Math.ceil((Date.parse(retry)-Date.now())/1000)||60;
-  retryAt=Date.now()+Math.max(1,seconds)*1000;
-  return 'BrawlTools rate limit. Try again in '+Math.max(1,seconds)+' seconds.'
+  const seconds=/^\d+$/.test(String(retry))?Number(retry):Math.ceil((Date.parse(retry)-Date.now())/1000);
+  retryAt=Date.now()+Math.max(1,Number.isFinite(seconds)?seconds:60)*1000;
+  save('bc3retry',retryAt);
+  return cooldownText()
  }
  if(status===404)return 'No record found. Check the player tag, including the last character.';
  if(status===400||status===422)return 'Tag rejected. Copy your player tag from the in-game profile.';
@@ -758,7 +776,7 @@ function lookupError(status,retry){
 const lookupHost='https://brawl-coach-lookup.satinyraccoon34.chatgpt.site';
 async function playerRequest(id,path=''){
  if(navigator.onLine===false)throw Error('Offline. Reconnect to sync.');
- if(Date.now()<retryAt)throw Error('Rate limited. Retry in '+Math.ceil((retryAt-Date.now())/1000)+' seconds.');
+ if(Date.now()<retryAt)throw Error(cooldownText());
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
  try{
   let r;
@@ -802,7 +820,7 @@ function importPlayer(id,text){
    if(!games.length)throw Error('No battles with your player tag found.');
    const merged=mergeLog(p.games,games);
    if(!merged.length)throw Error('No matches with a win, loss or draw.');
-   p.games=merged;p.logTime=merged[0]?.t;p.logged=Date.now();p.logOrigin='Imported'
+   p.games=merged;p.logged=Date.now();p.logOrigin='Imported'
   }else info=profileData(raw,id)
  }else info=copiedStats(text,id);
  if(info){
@@ -824,7 +842,7 @@ function sourceLinks(){
 
 function storedPlayer(tag){return read('player3_'+tag,{manual:[],games:[],history:[]})}
 async function resolvePlayer(){
- if(pending)return;
+ if(pending||Date.now()<retryAt)return;
  const id=cleanTag($('tag').value);
  if(!/^[0289PYLQGRJCUV]{3,14}$/.test(id)){$('result').textContent='Use a player tag like #2PP or an official player link. Names and club links do not work.';return}
  const generation=++syncSeq;
@@ -843,7 +861,7 @@ async function resolvePlayer(){
   const items=normalizeGames(await playerRequest(id,'/battlelog'),id);
   if(syncSeq!==generation)return;
   const latest=storedPlayer(id),before=new Set(latest.games.map(g=>g.t));
-  latest.games=mergeLog(latest.games,items);latest.logTime=items.map(g=>g.battleTime).sort().pop()||latest.logTime;latest.logged=Date.now();latest.logOrigin='Synced';
+  latest.games=mergeLog(latest.games,items);latest.logged=Date.now();latest.logOrigin='Synced';
   const added=latest.games.filter(g=>!before.has(g.t)).length;
   localStorage.setItem('player3_'+id,JSON.stringify(latest));
   message+=!items.length?'No recent battles returned.':added?added+' new results tracked.':'No new win, loss or draw results.'
@@ -851,7 +869,7 @@ async function resolvePlayer(){
  finally{
   if(generation===syncSeq){
    pending='';
-   if(modal.open&&$('title').textContent==='Player tracker')player(message,ok?'':id)
+   if(modal.open&&$('title').textContent==='Player tracker')player(Date.now()<retryAt?(ok?'Profile synced. Battle history unchanged.':''):message,ok?'':id)
   }
  }
 }
@@ -871,9 +889,9 @@ function mergeLog(old,items){
 }
 function player(msg='',attempt=''){
  const tag=read('bc3tag',''),storage='player3_'+tag,p=read(storage,{manual:[],games:[],history:[]}),a=p.info;
- lab('Player tracker','<label>Public player tag<input id="tag" maxlength="250" autocomplete="off" placeholder="#PLAYER" value="'+html(attempt?'#'+attempt:tag?'#'+tag:'')+'"></label><small>Sync sends your public tag through '+link(lookupHost,'Brawl Coach Lookup')+' to '+link('https://api.brawltools.net/docs','BrawlTools')+'. If unavailable, the app tries BrawlTools directly. History stays on this device. Never enter login details.</small><button class="primary" id="lookup">Sync profile & recent matches</button><p id="result" role="status">'+html(msg)+'</p>'+
+ lab('Player tracker','<label>Public player tag<input id="tag" maxlength="250" autocomplete="off" placeholder="#PLAYER" value="'+html(attempt?'#'+attempt:tag?'#'+tag:'')+'"></label><small>Sync sends your public tag through '+link(lookupHost,'Brawl Coach Lookup')+' to '+link('https://api.brawltools.net/docs','BrawlTools')+'. If unavailable, the app tries BrawlTools directly. History stays on this device. Never enter login details.</small><button class="primary" id="lookup">Sync profile & recent matches</button><p id="rateHint" role="status"></p><p id="result" role="status">'+html(msg)+'</p>'+
  (attempt?'<p>'+link('https://api.brawltools.net/player/'+attempt,'Check #'+attempt+' on BrawlTools')+'</p>'+(storedPlayer(attempt).info?'<button class="outline" id="cached">Open saved #'+attempt+'</button>':'')+'<small>Showing '+(tag?'#'+tag:'guest')+' below.</small>':'')+
- (attempt?importPane().replace('<details','<details open'):importPane())+
+ (attempt||Date.now()<retryAt?importPane().replace('<details','<details open'):importPane())+
  (tag?'<p>'+link('https://api.brawltools.net/player/'+tag,'View #'+tag+' on BrawlTools')+'</p>':'')+
  (a?box('<b>'+html(a.name)+'</b> · '+html(p.origin||'Saved')+' '+dateLabel(p.checked)+(p.sourceTime?'<br><small>Provider record · '+dateLabel(p.sourceTime)+'</small>':'')+line('Trophies',a.trophies)+line('Best',a.highestTrophies??'—')+line('Change since first record',a.trophies-(p.history[0]?.[1]??a.trophies)))+
  '<details><summary>Profile and brawler stats</summary>'+Object.entries(a).filter(([k,v])=>typeof v==='number'&&k!=='trophies').map(([k,v])=>line(html(k),v)).join('')+
@@ -891,7 +909,7 @@ function player(msg='',attempt=''){
   try{player(importPlayer(cleanTag($('tag').value),$('pasteStats').value))}
   catch(e){$('importError').textContent=e.message}
  };
- $('lookup').onclick=resolvePlayer;
+ $('lookup').onclick=resolvePlayer;showCooldown();
  $('tag').onkeydown=e=>{if(e.key==='Enter')resolvePlayer()};
  if(pending){$('lookup').disabled=true;$('tag').disabled=true;$('result').textContent='Syncing #'+pending+'…'}
  if(attempt&&$('cached'))$('cached').onclick=()=>{save('bc3tag',attempt);player('Saved copy · no live refresh.')}

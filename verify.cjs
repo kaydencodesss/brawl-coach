@@ -89,7 +89,10 @@ assert.equal(mergeLog([],[battle,battle]).length,1);
 assert(lookupError(404).includes('No record'));
 assert(lookupError(403).includes('denied'));
 assert(lookupError(503).includes('temporarily'));
-assert(lookupError(429,'45').includes('45'));retryAt=0;
+assert(lookupError(429,'45').includes('45'));
+assert(lookupError(429,'56941').includes('after'));assert.equal(read('bc3retry',0),retryAt);
+assert(!cooldownText().includes('56941'));
+retryAt=0;
 (async()=>{
  player();$('tag').value='#PYY';
  fetch=async (url,opts)=>({ok:true,json:async()=>opts.body.startsWith('battles:')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
@@ -98,6 +101,11 @@ assert(lookupError(429,'45').includes('45'));retryAt=0;
  assert.equal(storedPlayer('PYY').info.trophies,333);
  fetch=async(url,opts)=>{if(url===lookupHost+'/lookup')throw Error('offline');return {ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}}};
  $('tag').value='#PYY';await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
- console.log('Player fixtures passed')
+ let calls=0;
+ fetch=async()=>{calls++;return {ok:false,status:429,headers:{get:()=> '3600'}}};
+ await resolvePlayer();await resolvePlayer();assert.equal(calls,1);
+ assert.equal(storedPlayer('PYY').games.length,1);
+ assert.equal($('lookup').disabled,true);
+ console.log('Player and cooldown fixtures passed')
 })();
 `,ctx)
