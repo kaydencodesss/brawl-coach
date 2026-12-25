@@ -155,3 +155,24 @@ nav.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8p
 .lab a{color:#d4baff}
 .tier .face{height:auto}.box .face{width:56px;height:56px;flex:none}
 .lab .stat strong{flex-shrink:0;max-width:48%;text-align:right}
+/* Galaxy shell. Two small tiled texture layers, no animation loop in JS. */
+:root{--bg:#090710;--panel:#100e19;--purple:#c89bff;--line:#373044;--s:#cbc7d8}
+body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#35186080,transparent 54%),radial-gradient(ellipse at 88% 40%,#44227538,transparent 53%),var(--bg);isolation:isolate}
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(1.3px 1.3px at 19px 25px,#fff,transparent),radial-gradient(1px 1px at 117px 56px,#dcc6ff,transparent),radial-gradient(1.6px 1.6px at 44px 102px,#c6a2ff,transparent),radial-gradient(1px 1px at 86px 16px,#fff,transparent);background-size:153px 127px;opacity:.64}
+body:after{background-position:71px -9px;background-size:211px 173px;animation:glint 7s ease-in-out infinite alternate}
+@keyframes glint{from{opacity:.18}to{opacity:.75}}
+.brand{display:block;width:clamp(139px,42vw,180px);max-width:100%;height:auto;filter:drop-shadow(0 2px 8px #ab56ff33)}
+header{padding:calc(env(safe-area-inset-top) + 8px) 0 8px;border-color:#b89aff25}
+.tools button,.square,.pill{background:linear-gradient(#282238,#191622);border-color:#493a5f}
+.tools button:first-child,.lab button.active,.primary{background:linear-gradient(120deg,#6734c9,#8c43cc);color:#fff;border:1px solid #b181f0;box-shadow:0 2px 16px #7e37ec26}
+.board,.pool,dialog{box-shadow:0 18px 42px #0003,inset 0 1px #ede4ff0d}
+#arena{border:1px solid #ad7afa80}
+.lab .box,.spot{background:linear-gradient(130deg,#38205b,#1e182c 80%);border-color:#61418d}
+.lab strong{font:700 14px/1.3 DM,system-ui,sans-serif;text-transform:none}
+#result:not(:empty){border-left:3px solid #bb8aff;padding:8px 12px;background:#241b33;color:#eee9ff}
+button{transition:transform .12s ease,border-color .16s ease}
+dialog[open]{animation:rise .15s ease-out}
+@keyframes rise{from{opacity:.6;transform:translateY(6px)}}
+@media(hover:hover){.tools button:hover,.pill:hover,.square:hover,.tile:hover{border-color:#bd85ff;transform:translateY(-1px)}}
+@media(max-width:800px){.board,.pool{box-shadow:none}.board{background:linear-gradient(#100c1b,#0c0914);border-radius:14px}.pool{background:transparent}header{padding:calc(env(safe-area-inset-top) + 4px) 0 4px}.tools button{min-height:44px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}button:active:not(:disabled){transform:none}}

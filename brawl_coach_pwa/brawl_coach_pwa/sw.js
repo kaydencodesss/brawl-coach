@@ -1,6 +1,6 @@
 // Increment this version whenever the app shell changes.
-const prefix='brawl-coach-v2-'+self.registration.scope+'-',cacheName=prefix+'3.0.0';
-const assets=['./','index.html','styles.css','app.js','roster.js','manifest.webmanifest','arena.svg','icon.svg','icon180.png','icon192.png','icon512.png','BarlowCondensed_700Bold.ttf','BarlowCondensed_700Bold_Italic.ttf','DMSans_400Regular.ttf','DMSans_700Bold.ttf','stats-template.csv'];
+const prefix='brawl-coach-v2-'+self.registration.scope+'-',cacheName=prefix+'3.1.0';
+const assets=['./','index.html','styles.css','app.js','roster.js','manifest.webmanifest','arena.svg','icon.svg','wordmark.svg','icon180.png','icon192.png','icon512.png','BarlowCondensed_700Bold.ttf','BarlowCondensed_700Bold_Italic.ttf','DMSans_400Regular.ttf','DMSans_700Bold.ttf','stats-template.csv'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));

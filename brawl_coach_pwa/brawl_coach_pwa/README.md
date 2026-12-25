@@ -1,4 +1,4 @@
-# Brawl Coach 3.0
+# Brawl Coach 3.1
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -30,3 +30,13 @@ General and contextual rows are scored separately. Rates are weighted by sample 
 - Barlow Condensed and DM Sans licenses in Fonts.txt.
 - This material is unofficial and is not endorsed by Supercell. See https://supercell.com/en/fan-content-policy/ .
 - Increment the version in sw.js on each new release. Serve the full project over HTTPS or localhost.
+
+## 3.1
+
+The draft scorer checks remaining answers, lane and objective coverage, overlapping counters, and whether the other team can still reply. Blend adds capped bonuses for map placements in Mythic, Legendary and Masters to Pro. Rank-only views use just the selected placement group and tactical rules when no applicable import is present. No bracket counts are available, so these are secondary signals. The rank selector is in Settings.
+
+Run `node verify.cjs` at repository root. It exercises both draft orders and partial historical scenarios from public reports. Unknown maps are left unscored in those scenarios. Tests check behavior and cannot measure win-rate improvements.
+
+Player sync queries BrawlTools from the device. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
+
+The wordmark uses outlined Barlow Condensed. The separate 512px star emblem and the QR linking to the unchanged Pages address are in this folder.

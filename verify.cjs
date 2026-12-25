@@ -1,0 +1,76 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const elements={},store={};
+function element(id=''){
+return elements[id]??=( {id,value:'',classList:{toggle(){}},dataset:{},scrollTop:0,setAttribute(n,v){this[n]=v},blur(){},addEventListener(){},insertAdjacentHTML(){},getBoundingClientRect(){return {bottom:20}},showModal(){this.open=true},close(){this.open=false},append(){},remove(){}})
+}
+const ctx={localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>element('new')},window:{innerWidth:390},navigator:{},setTimeout(){},clearTimeout(){},console,AbortSignal,AbortController,fetch:async()=>({ok:false}),assert};
+const base='brawl_coach_pwa/brawl_coach_pwa/';
+ctx.TEST=JSON.parse(fs.readFileSync(process.argv[2]||'feed.json'));
+const js=['roster.js','app.js'].map(f=>fs.readFileSync((process.argv[3]||base)+f,'utf8')).join('\n');
+vm.runInNewContext(js+`
+function replay(mode,map,allies,enemies,target=8){
+ state.mode=mode;state.map=map;state.target=target;state.slots.fill(null);
+ for(let [group,i] of [[allies,6],[enemies,9]])group.forEach((n,j)=>state.slots[i+j]=findB(n).id);
+ return analysis()
+}
+const names=list=>list.slice(0,5).map(x=>x.b.name);
+const rated=(l,n)=>l.find(x=>x.b.name===n);
+weight=false;
+// Partial drafts reconstructed from public reports, not measured outcomes.
+// reddit.com/r/BrawlStarsCompetitive/comments/1gir7ts — map unspecified.
+let bait=replay('Other','Unknown',['Colette'],['Frank','Gale'],7);
+assert(rated(bait,'El Primo').risks.some(x=>x.includes('Gale')));
+assert(rated(bait,'Griff').why.some(x=>x.includes('already covered')));
+// reddit.com/r/BrawlStarsCompetitive/comments/1y8ww5m — Triple Dribble
+let aggro=replay('Brawl Ball','Triple Dribble',['Lumi','Bo'],['Fang','Sam','Draco']);
+assert(names(aggro).some(n=>traits.pressure.has(n)));
+assert(rated(aggro,'Griff').score>rated(aggro,'Juju').score);
+// reddit.com/r/BrawlStarsCompetitive/comments/1l1n4lm — map unspecified.
+let defend=replay('Other','Unknown',['Belle','Mr. P'],['Gene','Kenji','Max']);
+assert(names(defend).some(n=>traits.stop.has(n)));
+console.log('Scenario options',names(bait),names(aggro),names(defend));
+let heist=replay('Heist','Bridge Too Far',['Byron','Belle'],['Edgar','Rico','Jessie']);
+assert(names(heist).some(n=>traits.safe.has(n)));
+let first=replay('Bounty','Shooting Star',[],[],6);
+assert(names(first).some(n=>reach(findB(n))));
+assert(rated(first,'Edgar').risks.length);
+weight=true;feed=TEST;
+const now=new Date().toISOString();for(const k of ['ranked','bans','details'])feed[k].checked=now;console.log(rotation().length,fresh('ranked'));
+let signals=0;
+for(const m of rotation()){
+ replay(m.mode,m.name,[],[],6);
+ for(const r of ['Mythic','Legendary','Masters']){
+  state.rank=r;
+  const records=tierSignals();
+  if(records.length){assert.equal(records.length,5);assert(records.every(x=>findB(x.name)));signals++}
+ }
+ state.rank='Blend';
+ for(const first of [true,false]){
+  state.first=first;state.slots.fill(null);
+  for(const i of [0,1,2,3,4,5,...order()]){
+   state.target=i;
+   const best=analysis()[0];assert(Number.isFinite(best.score));assert(!state.slots.includes(best.b.id));state.slots[i]=best.b.id
+  }
+ }
+}
+assert(signals>0);console.log('Rank lists tested',signals);
+assert.equal(cleanTag(' #p y o j '),'PY0J');
+assert.throws(()=>profileData({tag:'#PJQ',trophies:5},'PYY'));
+assert.equal(profileData({data:{player:{tag:'#PYY',trophies:0}}},'PYY').trophies,0);
+assert.throws(()=>normalizeGames({items:[null]},'PYY'));
+assert.throws(()=>normalizeGames([{battleTime:'123',battle:{players:[{tag:'#QQQ'}]}}],'PYY'));
+const battle={battleTime:'20261225T000000.000Z',battle:{result:'victory'}};
+assert.equal(mergeLog([],[battle,battle]).length,1);
+assert(lookupError(404).includes('No record'));
+assert(lookupError(403).includes('denied'));
+assert(lookupError(503).includes('temporarily'));
+assert(lookupError(429,'45').includes('45'));retryAt=0;
+(async()=>{
+ player();$('tag').value='#PYY';
+ fetch=async url=>({ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',name:'Test',trophies:333}});
+ await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
+ fetch=async()=>({ok:false,status:404});$('tag').value='#QQQ';await resolvePlayer();assert.equal(read('bc3tag',''),'PYY');
+ assert.equal(storedPlayer('PYY').info.trophies,333);
+ console.log('Player fixtures passed')
+})();
+`,ctx)
