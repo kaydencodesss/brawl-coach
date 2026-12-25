@@ -1,6 +1,6 @@
 {
  "ranked": {
-  "checked": "2026-12-25T07:25:35.410200+00:00",
+  "checked": "2026-12-25T07:44:21.287361+00:00",
   "value": {
    "age": "47 minutes ago",
    "season": 52,
@@ -194,50 +194,50 @@
     "Undermine": [
      [
       "bolt",
-      2843,
+      2849,
       57.0,
       57.0
      ],
      [
       "bea",
-      2059,
-      56.4,
+      2060,
+      56.5,
       56.6
      ],
      [
       "ollie",
-      649,
-      54.8,
-      55.2
+      654,
+      54.7,
+      55.0
      ],
      [
       "mr. p",
-      11036,
+      11053,
       54.6,
       54.6
      ],
      [
       "bo",
-      32594,
-      54.3,
-      54.3
+      32663,
+      54.2,
+      54.2
      ],
      [
       "surge",
-      55351,
+      55514,
       54.2,
       54.2
      ],
      [
       "charlie",
-      1759,
-      54.0,
-      54.0
+      1761,
+      53.9,
+      53.9
      ],
      [
       "jessie",
-      2917,
-      53.4,
+      2921,
+      53.3,
       53.4
      ],
      [
@@ -248,7 +248,7 @@
      ],
      [
       "tara",
-      8942,
+      8960,
       53.2,
       53.2
      ]
@@ -442,55 +442,55 @@
     "Safe Zone": [
      [
       "bea",
-      2246,
-      57.8,
-      58.0
+      2254,
+      57.7,
+      57.9
      ],
      [
       "chuck",
-      20598,
-      57.2,
+      20664,
+      57.1,
       57.2
      ],
      [
       "melodie",
-      37367,
+      37474,
       56.8,
       56.8
      ],
      [
       "nori",
-      34539,
-      56.7,
+      34626,
+      56.8,
       56.8
      ],
      [
       "bolt",
-      1144,
+      1145,
       56.1,
       56.2
      ],
      [
       "jessie",
-      17001,
+      17035,
       56.0,
       56.0
      ],
      [
       "charlie",
-      744,
+      747,
       54.8,
       55.0
      ],
      [
       "bibi",
-      1978,
+      1982,
       54.1,
       54.1
      ],
      [
       "starr nova",
-      2982,
+      2993,
       53.8,
       53.9
      ],
@@ -504,19 +504,19 @@
     "Dry Season": [
      [
       "mr. p",
-      28076,
+      28161,
       56.9,
       56.9
      ],
      [
       "bolt",
-      3475,
+      3479,
       56.4,
       56.4
      ],
      [
       "vince",
-      26601,
+      26675,
       55.2,
       55.2
      ],
@@ -528,37 +528,37 @@
      ],
      [
       "edgar",
-      26485,
-      52.9,
-      52.9
+      26560,
+      52.8,
+      52.8
      ],
      [
       "surge",
-      15347,
-      52.4,
-      52.4
+      15394,
+      52.5,
+      52.5
      ],
      [
       "doug",
-      3902,
+      3913,
       52.4,
       52.4
      ],
      [
       "thunder frogs",
-      13993,
+      14048,
       52.2,
       52.2
      ],
      [
       "carl",
-      8113,
-      52.1,
+      8136,
+      52.0,
       52.1
      ],
      [
-      "charlie",
-      1276,
+      "angelo",
+      8041,
       52.0,
       52.0
      ]
@@ -1186,33 +1186,33 @@
     "Ring of Fire": [
      [
       "chuck",
-      14885,
+      14935,
       60.3,
       60.3
      ],
      [
       "hank",
-      915,
+      917,
       58.8,
-      59.0
+      59.1
      ],
      [
       "charlie",
-      657,
+      662,
       58.1,
       58.8
      ],
      [
       "bo",
-      46155,
+      46286,
       58.1,
       58.1
      ],
      [
       "kenji",
-      2653,
-      56.7,
-      56.9
+      2668,
+      56.8,
+      57.0
      ],
      [
       "trunk",
@@ -1222,7 +1222,7 @@
      ],
      [
       "bibi",
-      3614,
+      3617,
       56.1,
       56.2
      ],
@@ -1234,64 +1234,64 @@
      ],
      [
       "bea",
-      4563,
-      56.0,
+      4587,
+      56.1,
       56.1
      ],
      [
       "damian",
-      835,
-      54.9,
-      55.2
+      837,
+      55.0,
+      55.3
      ]
     ],
     "Belle's Rock": [
      [
-      "trunk",
-      179,
-      57.1,
-      58.7
+      "thunder frogs",
+      17354,
+      56.8,
+      56.8
      ],
      [
-      "thunder frogs",
-      17314,
-      56.9,
-      56.9
+      "trunk",
+      182,
+      56.8,
+      58.2
      ],
      [
       "mr. p",
-      27777,
+      27874,
       54.9,
       54.9
      ],
      [
       "edgar",
-      30963,
+      31063,
       54.6,
       54.6
      ],
      [
       "brock",
-      76549,
+      76826,
       53.4,
       53.4
      ],
      [
       "ollie",
-      4363,
+      4369,
       52.9,
       52.9
      ],
      [
       "doug",
-      6692,
+      6721,
       52.6,
       52.6
      ],
      [
       "grom",
-      10345,
-      52.4,
+      10375,
+      52.3,
       52.4
      ],
      [
@@ -1302,7 +1302,7 @@
      ],
      [
       "vince",
-      23772,
+      23832,
       52.3,
       52.3
      ]
@@ -1497,7 +1497,7 @@
   }
  },
  "bans": {
-  "checked": "2026-12-25T07:25:35.410200+00:00",
+  "checked": "2026-12-25T07:44:21.287361+00:00",
   "value": {
    "thunder-frogs": 67.0,
    "edgar": 50.0,
@@ -1514,8 +1514,8 @@
    "chuck": 10.0,
    "griff": 8.0,
    "bo": 8.0,
-   "alli": 8.0,
    "najia": 8.0,
+   "alli": 8.0,
    "tick": 7.0,
    "mortis": 7.0,
    "mico": 7.0,
@@ -1530,7 +1530,7 @@
   }
  },
  "news": {
-  "checked": "2026-12-25T07:25:35.410200+00:00",
+  "checked": "2026-12-25T07:44:21.287361+00:00",
   "value": [
    [
     "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
@@ -1546,9 +1546,9 @@
    ]
   ]
  },
- "attempt": "2026-12-25T07:25:35.410200+00:00",
+ "attempt": "2026-12-25T07:44:21.287361+00:00",
  "details": {
-  "checked": "2026-12-25T07:25:35.410200+00:00",
+  "checked": "2026-12-25T07:44:21.287361+00:00",
   "value": {
    "Double Swoosh": {
     "url": "https://brawlzone.net/maps/gem-grab/double-swoosh",
@@ -1648,7 +1648,75 @@
       82,
       "−29.1"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Bolt",
+       58.2
+      ],
+      [
+       "Bo",
+       56.7
+      ],
+      [
+       "Mr. P",
+       56.5
+      ],
+      [
+       "Rosa",
+       53.9
+      ],
+      [
+       "Emz",
+       53.7
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bolt",
+       56.6
+      ],
+      [
+       "Rosa",
+       54.5
+      ],
+      [
+       "Edgar",
+       54.0
+      ],
+      [
+       "Mr. P",
+       53.4
+      ],
+      [
+       "Shelly",
+       53.4
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       56.7
+      ],
+      [
+       "Bolt",
+       56.6
+      ],
+      [
+       "Rosa",
+       56.3
+      ],
+      [
+       "Shelly",
+       55.1
+      ],
+      [
+       "Surge",
+       54.5
+      ]
+     ]
+    }
    },
    "Gem Fort": {
     "url": "https://brawlzone.net/maps/gem-grab/gem-fort",
@@ -1748,7 +1816,75 @@
       46,
       "−32.5"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       58.3
+      ],
+      [
+       "Bolt",
+       57.4
+      ],
+      [
+       "Bo",
+       55.8
+      ],
+      [
+       "Rosa",
+       55.0
+      ],
+      [
+       "Tara",
+       54.2
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bolt",
+       57.0
+      ],
+      [
+       "Bea",
+       55.5
+      ],
+      [
+       "Edgar",
+       55.0
+      ],
+      [
+       "Surge",
+       54.2
+      ],
+      [
+       "Mr. P",
+       53.6
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Bolt",
+       59.4
+      ],
+      [
+       "Surge",
+       54.8
+      ],
+      [
+       "Pierce",
+       54.6
+      ],
+      [
+       "Janet",
+       53.5
+      ],
+      [
+       "Hank",
+       53.2
+      ]
+     ]
+    }
    },
    "Hard Rock Mine": {
     "url": "https://brawlzone.net/maps/gem-grab/hard-rock-mine",
@@ -1848,7 +1984,75 @@
       53,
       "−27.4"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       57.9
+      ],
+      [
+       "Bo",
+       56.3
+      ],
+      [
+       "Bolt",
+       56.2
+      ],
+      [
+       "Edgar",
+       53.9
+      ],
+      [
+       "Ash",
+       53.9
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       56.0
+      ],
+      [
+       "Ash",
+       54.4
+      ],
+      [
+       "Bolt",
+       54.4
+      ],
+      [
+       "Surge",
+       54.0
+      ],
+      [
+       "Edgar",
+       54.0
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Shelly",
+       54.9
+      ],
+      [
+       "Surge",
+       54.7
+      ],
+      [
+       "Bolt",
+       54.5
+      ],
+      [
+       "Sprout",
+       54.3
+      ],
+      [
+       "Hank",
+       53.9
+      ]
+     ]
+    }
    },
    "Undermine": {
     "url": "https://brawlzone.net/maps/gem-grab/undermine",
@@ -1903,52 +2107,120 @@
      [
       "griff",
       "shelly",
-      47,
-      "+31.4"
-     ],
-     [
-      "stu",
-      "brock",
-      52,
-      "+27.4"
+      50,
+      "+28.3"
      ],
      [
       "emz",
       "squeak",
-      55,
-      "+27.3"
+      56,
+      "+27.2"
+     ],
+     [
+      "stu",
+      "brock",
+      54,
+      "+26.3"
      ],
      [
       "mortis",
       "dynamike",
-      44,
-      "+26.0"
-     ],
-     [
-      "mortis",
-      "ruffs",
-      40,
-      "−27.3"
-     ],
-     [
-      "tara",
-      "sandy",
-      45,
-      "−28.9"
-     ],
-     [
-      "bo",
-      "sandy",
-      43,
-      "−29.8"
+      49,
+      "+25.6"
      ],
      [
       "bolt",
       "mortis",
-      59,
-      "−30.4"
+      64,
+      "−26.3"
+     ],
+     [
+      "tara",
+      "sandy",
+      48,
+      "−27.0"
+     ],
+     [
+      "mortis",
+      "ruffs",
+      41,
+      "−28.0"
+     ],
+     [
+      "bo",
+      "sandy",
+      44,
+      "−30.8"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       58.3
+      ],
+      [
+       "Bolt",
+       57.9
+      ],
+      [
+       "Bo",
+       56.0
+      ],
+      [
+       "Surge",
+       54.2
+      ],
+      [
+       "Ash",
+       54.1
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       57.4
+      ],
+      [
+       "Bolt",
+       55.5
+      ],
+      [
+       "Surge",
+       54.4
+      ],
+      [
+       "Shelly",
+       54.0
+      ],
+      [
+       "Tara",
+       53.8
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       60.5
+      ],
+      [
+       "Bolt",
+       56.3
+      ],
+      [
+       "Emz",
+       54.4
+      ],
+      [
+       "Surge",
+       54.1
+      ],
+      [
+       "Pierce",
+       53.3
+      ]
+     ]
+    }
    },
    "Bridge Too Far": {
     "url": "https://brawlzone.net/maps/heist/bridge-too-far",
@@ -2048,7 +2320,75 @@
       44,
       "−26.2"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "8-Bit",
+       58.4
+      ],
+      [
+       "Nori",
+       57.4
+      ],
+      [
+       "Melodie",
+       57.4
+      ],
+      [
+       "Juju",
+       56.6
+      ],
+      [
+       "Eve",
+       55.8
+      ]
+     ],
+     "Legendary": [
+      [
+       "Nori",
+       57.0
+      ],
+      [
+       "8-Bit",
+       56.8
+      ],
+      [
+       "Colt",
+       55.7
+      ],
+      [
+       "Melodie",
+       54.9
+      ],
+      [
+       "Angelo",
+       53.9
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Nori",
+       58.2
+      ],
+      [
+       "8-Bit",
+       56.3
+      ],
+      [
+       "Bea",
+       55.6
+      ],
+      [
+       "Colt",
+       54.2
+      ],
+      [
+       "Alli",
+       53.7
+      ]
+     ]
+    }
    },
    "Hot Potato": {
     "url": "https://brawlzone.net/maps/heist/hot-potato",
@@ -2148,7 +2488,75 @@
       50,
       "−43.5"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Melodie",
+       58.6
+      ],
+      [
+       "Edgar",
+       58.4
+      ],
+      [
+       "Bibi",
+       58.3
+      ],
+      [
+       "Nita",
+       57.4
+      ],
+      [
+       "Nori",
+       56.9
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bibi",
+       57.3
+      ],
+      [
+       "Melodie",
+       56.7
+      ],
+      [
+       "Nori",
+       55.5
+      ],
+      [
+       "Nita",
+       55.3
+      ],
+      [
+       "Emz",
+       54.6
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Emz",
+       56.0
+      ],
+      [
+       "Bibi",
+       55.8
+      ],
+      [
+       "Nori",
+       55.8
+      ],
+      [
+       "Melodie",
+       55.5
+      ],
+      [
+       "Barley",
+       54.4
+      ]
+     ]
+    }
    },
    "Kaboom Canyon": {
     "url": "https://brawlzone.net/maps/heist/kaboom-canyon",
@@ -2248,7 +2656,75 @@
       41,
       "−30.5"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Melodie",
+       58.4
+      ],
+      [
+       "Nori",
+       57.8
+      ],
+      [
+       "Edgar",
+       55.4
+      ],
+      [
+       "Bibi",
+       55.0
+      ],
+      [
+       "Mico",
+       54.8
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       58.2
+      ],
+      [
+       "Nori",
+       57.5
+      ],
+      [
+       "Bibi",
+       57.3
+      ],
+      [
+       "Melodie",
+       57.0
+      ],
+      [
+       "Colette",
+       54.3
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Bea",
+       60.0
+      ],
+      [
+       "Nori",
+       57.8
+      ],
+      [
+       "Colette",
+       55.7
+      ],
+      [
+       "Melodie",
+       54.6
+      ],
+      [
+       "Surge",
+       53.1
+      ]
+     ]
+    }
    },
    "Safe Zone": {
     "url": "https://brawlzone.net/maps/heist/safe-zone",
@@ -2303,8 +2779,8 @@
      [
       "8-bit",
       "tick",
-      53,
-      "+31.3"
+      54,
+      "+31.6"
      ],
      [
       "edgar",
@@ -2316,39 +2792,107 @@
       "melodie",
       "tick",
       60,
-      "+29.3"
+      "+29.2"
      ],
      [
-      "brock",
-      "rey",
-      73,
-      "+28.6"
+      "mico",
+      "tick",
+      44,
+      "+27.9"
      ],
      [
-      "nori",
-      "squeak",
-      61,
-      "−20.0"
+      "chuck",
+      "clancy",
+      71,
+      "−19.8"
      ],
      [
       "mico",
       "spike",
       71,
-      "−22.1"
+      "−22.0"
      ],
      [
       "carl",
       "otis",
       53,
-      "−24.0"
+      "−23.6"
      ],
      [
       "nori",
       "grom",
-      43,
-      "−38.9"
+      44,
+      "−39.1"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Nori",
+       57.7
+      ],
+      [
+       "Chuck",
+       57.3
+      ],
+      [
+       "Melodie",
+       56.9
+      ],
+      [
+       "Mico",
+       56.4
+      ],
+      [
+       "Mr. P",
+       56.3
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       59.6
+      ],
+      [
+       "Melodie",
+       57.4
+      ],
+      [
+       "Chuck",
+       57.4
+      ],
+      [
+       "Nori",
+       56.8
+      ],
+      [
+       "Bibi",
+       56.0
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Bea",
+       60.8
+      ],
+      [
+       "Chuck",
+       55.8
+      ],
+      [
+       "Melodie",
+       55.0
+      ],
+      [
+       "Nori",
+       54.8
+      ],
+      [
+       "Colette",
+       54.1
+      ]
+     ]
+    }
    },
    "Dry Season": {
     "url": "https://brawlzone.net/maps/bounty/dry-season",
@@ -2373,6 +2917,15 @@
      ],
      [
       [
+       "Mortis",
+       "Mandy",
+       "Vince"
+      ],
+      218,
+      65.1
+     ],
+     [
+      [
        "Edgar",
        "Mandy",
        "Vince"
@@ -2383,28 +2936,19 @@
      [
       [
        "Mortis",
-       "Mandy",
+       "Mr. P",
        "Vince"
       ],
-      216,
-      64.8
-     ],
-     [
-      [
-       "Gray",
-       "Doug",
-       "Vince"
-      ],
-      65,
-      70.8
+      76,
+      69.7
      ]
     ],
     "vs": [
      [
       "piper",
       "emz",
-      88,
-      "+30.1"
+      90,
+      "+30.4"
      ],
      [
       "mina",
@@ -2419,16 +2963,16 @@
       "+26.9"
      ],
      [
-      "mortis",
-      "clancy",
-      41,
-      "+24.2"
+      "brock",
+      "meg",
+      45,
+      "+24.4"
      ],
      [
       "mr. p",
       "meeple",
       48,
-      "−21.1"
+      "−21.2"
      ],
      [
       "mr. p",
@@ -2446,9 +2990,77 @@
       "mr. p",
       "griff",
       43,
-      "−26.0"
+      "−25.8"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       59.6
+      ],
+      [
+       "Bolt",
+       58.7
+      ],
+      [
+       "Carl",
+       54.8
+      ],
+      [
+       "Vince",
+       54.5
+      ],
+      [
+       "Edgar",
+       54.1
+      ]
+     ],
+     "Legendary": [
+      [
+       "Mr. P",
+       56.3
+      ],
+      [
+       "Bolt",
+       55.7
+      ],
+      [
+       "Vince",
+       54.8
+      ],
+      [
+       "Bea",
+       54.4
+      ],
+      [
+       "Edgar",
+       53.1
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Vince",
+       56.7
+      ],
+      [
+       "Surge",
+       55.9
+      ],
+      [
+       "Bolt",
+       55.6
+      ],
+      [
+       "Charlie",
+       55.3
+      ],
+      [
+       "Bea",
+       55.0
+      ]
+     ]
+    }
    },
    "Hideout": {
     "url": "https://brawlzone.net/maps/bounty/hideout",
@@ -2548,7 +3160,75 @@
       52,
       "−28.3"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       58.6
+      ],
+      [
+       "Bolt",
+       58.3
+      ],
+      [
+       "Pearl",
+       54.5
+      ],
+      [
+       "Vince",
+       53.8
+      ],
+      [
+       "Bo",
+       53.4
+      ]
+     ],
+     "Legendary": [
+      [
+       "Mr. P",
+       55.1
+      ],
+      [
+       "Bolt",
+       54.6
+      ],
+      [
+       "Vince",
+       53.8
+      ],
+      [
+       "Ollie",
+       53.6
+      ],
+      [
+       "Amber",
+       53.4
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       57.1
+      ],
+      [
+       "Vince",
+       56.2
+      ],
+      [
+       "Bea",
+       55.7
+      ],
+      [
+       "Amber",
+       54.1
+      ],
+      [
+       "Belle",
+       53.3
+      ]
+     ]
+    }
    },
    "Layer Cake": {
     "url": "https://brawlzone.net/maps/bounty/layer-cake",
@@ -2648,7 +3328,75 @@
       65,
       "−23.4"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       60.0
+      ],
+      [
+       "Edgar",
+       55.6
+      ],
+      [
+       "Thunder Frogs",
+       54.8
+      ],
+      [
+       "Brock",
+       53.9
+      ],
+      [
+       "Pearl",
+       53.8
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bolt",
+       56.7
+      ],
+      [
+       "Mr. P",
+       56.3
+      ],
+      [
+       "Bea",
+       55.0
+      ],
+      [
+       "Surge",
+       53.9
+      ],
+      [
+       "Mortis",
+       53.2
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       62.0
+      ],
+      [
+       "Surge",
+       55.0
+      ],
+      [
+       "Rosa",
+       54.8
+      ],
+      [
+       "Pierce",
+       54.2
+      ],
+      [
+       "Fang",
+       53.8
+      ]
+     ]
+    }
    },
    "Shooting Star": {
     "url": "https://brawlzone.net/maps/bounty/shooting-star",
@@ -2748,7 +3496,75 @@
       45,
       "−25.9"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       59.5
+      ],
+      [
+       "Bolt",
+       58.4
+      ],
+      [
+       "Pearl",
+       54.2
+      ],
+      [
+       "Angelo",
+       53.9
+      ],
+      [
+       "Glowy",
+       53.4
+      ]
+     ],
+     "Legendary": [
+      [
+       "Mr. P",
+       56.1
+      ],
+      [
+       "Amber",
+       55.4
+      ],
+      [
+       "Bolt",
+       55.2
+      ],
+      [
+       "Surge",
+       54.6
+      ],
+      [
+       "Colette",
+       52.9
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Bea",
+       58.8
+      ],
+      [
+       "Charlie",
+       57.4
+      ],
+      [
+       "Amber",
+       56.1
+      ],
+      [
+       "Vince",
+       55.4
+      ],
+      [
+       "Colette",
+       54.0
+      ]
+     ]
+    }
    },
    "Center Stage": {
     "url": "https://brawlzone.net/maps/brawl-ball/center-stage",
@@ -2848,7 +3664,75 @@
       69,
       "−23.0"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Jacky",
+       56.9
+      ],
+      [
+       "Ash",
+       55.6
+      ],
+      [
+       "Mr. P",
+       55.0
+      ],
+      [
+       "El Primo",
+       54.9
+      ],
+      [
+       "Rosa",
+       54.3
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       59.5
+      ],
+      [
+       "Rosa",
+       58.1
+      ],
+      [
+       "El Primo",
+       56.5
+      ],
+      [
+       "Frank",
+       55.7
+      ],
+      [
+       "Ash",
+       55.2
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Shelly",
+       57.3
+      ],
+      [
+       "El Primo",
+       55.6
+      ],
+      [
+       "Bull",
+       55.1
+      ],
+      [
+       "Emz",
+       55.0
+      ],
+      [
+       "Rosa",
+       54.9
+      ]
+     ]
+    }
    },
    "Pinball Dreams": {
     "url": "https://brawlzone.net/maps/brawl-ball/pinball-dreams",
@@ -2948,7 +3832,75 @@
       43,
       "−37.1"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Mr. P",
+       56.1
+      ],
+      [
+       "Thunder Frogs",
+       55.4
+      ],
+      [
+       "Bibi",
+       54.8
+      ],
+      [
+       "Edgar",
+       54.6
+      ],
+      [
+       "Hank",
+       54.6
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       58.7
+      ],
+      [
+       "El Primo",
+       58.1
+      ],
+      [
+       "Bibi",
+       56.1
+      ],
+      [
+       "Hank",
+       55.9
+      ],
+      [
+       "Larry & Lawrie",
+       54.4
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Hank",
+       57.7
+      ],
+      [
+       "Pierce",
+       57.2
+      ],
+      [
+       "Thunder Frogs",
+       56.5
+      ],
+      [
+       "El Primo",
+       56.3
+      ],
+      [
+       "Ash",
+       54.2
+      ]
+     ]
+    }
    },
    "Sneaky Fields": {
     "url": "https://brawlzone.net/maps/brawl-ball/sneaky-fields",
@@ -3048,7 +4000,75 @@
       623,
       "−40.4"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Jacky",
+       58.1
+      ],
+      [
+       "Rosa",
+       57.4
+      ],
+      [
+       "Emz",
+       55.1
+      ],
+      [
+       "El Primo",
+       54.8
+      ],
+      [
+       "Mr. P",
+       54.5
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       61.4
+      ],
+      [
+       "Pierce",
+       56.3
+      ],
+      [
+       "El Primo",
+       56.2
+      ],
+      [
+       "Rosa",
+       55.0
+      ],
+      [
+       "Lou",
+       54.6
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Rosa",
+       57.8
+      ],
+      [
+       "El Primo",
+       56.4
+      ],
+      [
+       "Ash",
+       55.2
+      ],
+      [
+       "Shelly",
+       54.0
+      ],
+      [
+       "Hank",
+       53.9
+      ]
+     ]
+    }
    },
    "Triple Dribble": {
     "url": "https://brawlzone.net/maps/brawl-ball/triple-dribble",
@@ -3148,7 +4168,75 @@
       53,
       "−22.5"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Thunder Frogs",
+       59.0
+      ],
+      [
+       "Willow",
+       54.9
+      ],
+      [
+       "Jacky",
+       54.7
+      ],
+      [
+       "Juju",
+       54.7
+      ],
+      [
+       "Bibi",
+       54.7
+      ]
+     ],
+     "Legendary": [
+      [
+       "Thunder Frogs",
+       58.1
+      ],
+      [
+       "El Primo",
+       56.2
+      ],
+      [
+       "Lou",
+       54.7
+      ],
+      [
+       "Hank",
+       54.7
+      ],
+      [
+       "Willow",
+       54.3
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Thunder Frogs",
+       61.1
+      ],
+      [
+       "Ziggy",
+       57.7
+      ],
+      [
+       "Hank",
+       57.6
+      ],
+      [
+       "El Primo",
+       57.2
+      ],
+      [
+       "Lou",
+       54.8
+      ]
+     ]
+    }
    },
    "Dueling Beetles": {
     "url": "https://brawlzone.net/maps/hot-zone/dueling-beetles",
@@ -3248,7 +4336,75 @@
       65,
       "−29.1"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Bo",
+       58.7
+      ],
+      [
+       "Hank",
+       58.2
+      ],
+      [
+       "Chuck",
+       55.9
+      ],
+      [
+       "Damian",
+       55.9
+      ],
+      [
+       "Bibi",
+       55.7
+      ]
+     ],
+     "Legendary": [
+      [
+       "Chuck",
+       59.9
+      ],
+      [
+       "Bea",
+       58.1
+      ],
+      [
+       "Hank",
+       57.7
+      ],
+      [
+       "Amber",
+       54.2
+      ],
+      [
+       "Bo",
+       54.1
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Bea",
+       60.8
+      ],
+      [
+       "Chuck",
+       59.1
+      ],
+      [
+       "Hank",
+       58.5
+      ],
+      [
+       "Thunder Frogs",
+       53.3
+      ],
+      [
+       "Barley",
+       53.2
+      ]
+     ]
+    }
    },
    "Open Business": {
     "url": "https://brawlzone.net/maps/hot-zone/open-business",
@@ -3348,7 +4504,75 @@
       43,
       "−31.2"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Hank",
+       61.2
+      ],
+      [
+       "Chuck",
+       59.8
+      ],
+      [
+       "Bea",
+       58.5
+      ],
+      [
+       "Bo",
+       57.3
+      ],
+      [
+       "Starr Nova",
+       56.0
+      ]
+     ],
+     "Legendary": [
+      [
+       "Hank",
+       61.1
+      ],
+      [
+       "Chuck",
+       60.0
+      ],
+      [
+       "Bea",
+       58.2
+      ],
+      [
+       "Larry & Lawrie",
+       55.7
+      ],
+      [
+       "Ash",
+       55.4
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Hank",
+       60.8
+      ],
+      [
+       "Bea",
+       60.8
+      ],
+      [
+       "Chuck",
+       58.9
+      ],
+      [
+       "Ziggy",
+       57.2
+      ],
+      [
+       "Ash",
+       56.6
+      ]
+     ]
+    }
    },
    "Parallel Plays": {
     "url": "https://brawlzone.net/maps/hot-zone/parallel-plays",
@@ -3448,7 +4672,75 @@
       41,
       "−23.6"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Juju",
+       61.4
+      ],
+      [
+       "Hank",
+       58.8
+      ],
+      [
+       "R-T",
+       57.4
+      ],
+      [
+       "Bibi",
+       56.4
+      ],
+      [
+       "Chuck",
+       56.1
+      ]
+     ],
+     "Legendary": [
+      [
+       "Chuck",
+       59.8
+      ],
+      [
+       "Juju",
+       56.2
+      ],
+      [
+       "Lou",
+       55.8
+      ],
+      [
+       "Bibi",
+       55.2
+      ],
+      [
+       "Trunk",
+       54.8
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Chuck",
+       58.6
+      ],
+      [
+       "R-T",
+       56.2
+      ],
+      [
+       "Hank",
+       55.6
+      ],
+      [
+       "Lou",
+       55.5
+      ],
+      [
+       "Juju",
+       54.2
+      ]
+     ]
+    }
    },
    "Ring of Fire": {
     "url": "https://brawlzone.net/maps/hot-zone/ring-of-fire",
@@ -3503,14 +4795,14 @@
      [
       "rico",
       "brock",
-      43,
-      "+31.4"
+      45,
+      "+32.4"
      ],
      [
       "tick",
       "dynamike",
       44,
-      "+24.3"
+      "+24.4"
      ],
      [
       "rico",
@@ -3522,13 +4814,13 @@
       "pierce",
       "sandy",
       44,
-      "+22.2"
+      "+22.3"
      ],
      [
       "bea",
       "melodie",
       66,
-      "−23.8"
+      "−23.7"
      ],
      [
       "meg",
@@ -3540,7 +4832,7 @@
       "lou",
       "gigi",
       56,
-      "−24.5"
+      "−24.3"
      ],
      [
       "cosmo",
@@ -3548,7 +4840,75 @@
       50,
       "−27.1"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Bo",
+       62.4
+      ],
+      [
+       "Chuck",
+       61.1
+      ],
+      [
+       "Kenji",
+       59.3
+      ],
+      [
+       "Starr Nova",
+       57.3
+      ],
+      [
+       "Bibi",
+       56.0
+      ]
+     ],
+     "Legendary": [
+      [
+       "Chuck",
+       60.8
+      ],
+      [
+       "Bea",
+       57.3
+      ],
+      [
+       "Draco",
+       56.3
+      ],
+      [
+       "Bolt",
+       56.0
+      ],
+      [
+       "Kenji",
+       56.0
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Hank",
+       60.7
+      ],
+      [
+       "Bea",
+       60.6
+      ],
+      [
+       "Chuck",
+       59.2
+      ],
+      [
+       "Kenji",
+       58.8
+      ],
+      [
+       "Amber",
+       55.9
+      ]
+     ]
+    }
    },
    "Belle's Rock": {
     "url": "https://brawlzone.net/maps/knockout/belles-rock",
@@ -3574,29 +4934,29 @@
      [
       [
        "Brock",
-       "Edgar",
-       "Thunder Frogs"
+       "Mr. P",
+       "Edgar"
       ],
-      76,
-      73.7
+      236,
+      66.9
      ],
      [
       [
        "Brock",
-       "Mr. P",
-       "Edgar"
-      ],
-      228,
-      67.1
-     ],
-     [
-      [
-       "Rico",
        "Edgar",
        "Thunder Frogs"
       ],
-      52,
-      75.0
+      79,
+      72.2
+     ],
+     [
+      [
+       "Brock",
+       "Mandy",
+       "Pearl"
+      ],
+      84,
+      70.2
      ]
     ],
     "vs": [
@@ -3604,13 +4964,13 @@
       "ziggy",
       "shelly",
       40,
-      "+32.1"
+      "+32.2"
      ],
      [
       "vince",
       "emz",
       65,
-      "+31.6"
+      "+31.7"
      ],
      [
       "vince",
@@ -3619,10 +4979,10 @@
       "+29.8"
      ],
      [
-      "piper",
-      "emz",
-      41,
-      "+29.0"
+      "vince",
+      "shelly",
+      91,
+      "+29.1"
      ],
      [
       "gigi",
@@ -3648,7 +5008,75 @@
       168,
       "−41.9"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Thunder Frogs",
+       57.7
+      ],
+      [
+       "Ollie",
+       57.4
+      ],
+      [
+       "Mr. P",
+       57.3
+      ],
+      [
+       "Edgar",
+       56.9
+      ],
+      [
+       "Pearl",
+       56.6
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       56.3
+      ],
+      [
+       "Thunder Frogs",
+       55.9
+      ],
+      [
+       "Mr. P",
+       54.5
+      ],
+      [
+       "Edgar",
+       54.4
+      ],
+      [
+       "Doug",
+       53.1
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       55.0
+      ],
+      [
+       "Thunder Frogs",
+       54.4
+      ],
+      [
+       "Sprout",
+       53.1
+      ],
+      [
+       "Edgar",
+       52.9
+      ],
+      [
+       "Pierce",
+       52.8
+      ]
+     ]
+    }
    },
    "Flaring Phoenix": {
     "url": "https://brawlzone.net/maps/knockout/flaring-phoenix",
@@ -3748,7 +5176,75 @@
       58,
       "−25.8"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Pearl",
+       58.1
+      ],
+      [
+       "Mr. P",
+       57.6
+      ],
+      [
+       "Edgar",
+       57.2
+      ],
+      [
+       "Rosa",
+       55.9
+      ],
+      [
+       "Thunder Frogs",
+       55.6
+      ]
+     ],
+     "Legendary": [
+      [
+       "Edgar",
+       58.0
+      ],
+      [
+       "Darryl",
+       55.1
+      ],
+      [
+       "Thunder Frogs",
+       54.1
+      ],
+      [
+       "Pearl",
+       53.9
+      ],
+      [
+       "Doug",
+       53.8
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Edgar",
+       57.2
+      ],
+      [
+       "Charlie",
+       55.6
+      ],
+      [
+       "Darryl",
+       54.4
+      ],
+      [
+       "Vince",
+       54.2
+      ],
+      [
+       "Starr Nova",
+       53.3
+      ]
+     ]
+    }
    },
    "New Horizons": {
     "url": "https://brawlzone.net/maps/knockout/new-horizons",
@@ -3848,7 +5344,75 @@
       48,
       "−26.3"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Pearl",
+       57.3
+      ],
+      [
+       "Mr. P",
+       57.3
+      ],
+      [
+       "Thunder Frogs",
+       56.5
+      ],
+      [
+       "Edgar",
+       56.2
+      ],
+      [
+       "Brock",
+       55.5
+      ]
+     ],
+     "Legendary": [
+      [
+       "Bea",
+       55.4
+      ],
+      [
+       "Pearl",
+       54.5
+      ],
+      [
+       "Edgar",
+       54.5
+      ],
+      [
+       "Thunder Frogs",
+       54.0
+      ],
+      [
+       "Mr. P",
+       53.2
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       56.2
+      ],
+      [
+       "Bea",
+       55.4
+      ],
+      [
+       "Sprout",
+       53.8
+      ],
+      [
+       "Thunder Frogs",
+       53.5
+      ],
+      [
+       "Amber",
+       53.0
+      ]
+     ]
+    }
    },
    "Out in the Open": {
     "url": "https://brawlzone.net/maps/knockout/out-in-the-open",
@@ -3948,7 +5512,75 @@
       70,
       "−31.6"
      ]
-    ]
+    ],
+    "ranks": {
+     "Mythic": [
+      [
+       "Pearl",
+       58.7
+      ],
+      [
+       "Mr. P",
+       58.5
+      ],
+      [
+       "Brock",
+       57.5
+      ],
+      [
+       "Eve",
+       54.3
+      ],
+      [
+       "Angelo",
+       54.1
+      ]
+     ],
+     "Legendary": [
+      [
+       "Charlie",
+       56.0
+      ],
+      [
+       "Brock",
+       55.5
+      ],
+      [
+       "Pearl",
+       55.1
+      ],
+      [
+       "Mr. P",
+       55.1
+      ],
+      [
+       "Bea",
+       53.3
+      ]
+     ],
+     "Masters to Pro": [
+      [
+       "Charlie",
+       60.9
+      ],
+      [
+       "Bea",
+       58.8
+      ],
+      [
+       "Amber",
+       54.9
+      ],
+      [
+       "Thunder Frogs",
+       52.8
+      ],
+      [
+       "Doug",
+       52.5
+      ]
+     ]
+    }
    }
   }
  }
