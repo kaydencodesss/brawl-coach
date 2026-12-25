@@ -1,36 +1,121 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Brawl Coach</title>
-<meta name="theme-color" content="#09090d"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brawl Coach · Ranked Draft</title>
+<meta name="theme-color" content="#0a0a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brawl Coach">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="BarlowCondensed_700Bold.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body><div class="sky" aria-hidden="true"></div>
-<header><div class="wrap row"><h1><img class="brand" src="wordmark.svg" alt="Brawl Coach"></h1><div class="grow"></div>
-<button id="mapNav" class="pill" data-icon="map">Maps</button>
-<button id="settings" class="square" data-icon="settings" aria-label="Settings and data"></button></div></header>
-<nav class="wrap tools" aria-label="Ranked tools"><button id="practice">Practice</button><button id="counters">Counters</button><button id="plan34">Plan</button><button id="trend34">Trends</button><button id="overall">Tiers</button><button id="meta">Meta</button><button id="build">Builds</button><button id="profile">Player</button><button id="notes">Patch</button><button id="health">Status</button></nav>
-<main class="wrap">
-<section class="board">
-<button id="arena" aria-label="Change mode and map"></button>
-<div class="row turn"><button id="first" data-icon="swap"></button><div class="grow"></div><button id="undo" class="square" aria-label="Undo last change" data-icon="undo"></button><button class="square" data-icon="reset" id="reset" aria-label="Reset draft"></button></div>
-<div class="row line"><h2>Bans</h2><small id="count"></small><div class="grow"></div><button id="plan" aria-label="Protect a planned pick from ban suggestions"></button><button id="skip">Go to picks ›</button></div>
-<div id="bans"></div>
-<div class="teams"><div><h2>Your team</h2><div id="ally"></div></div><div><h2>Opponents</h2><div id="enemy"></div></div></div>
-<div id="action" class="row"><div><small id="selecting">SELECTING</small><strong id="target" aria-live="polite"></strong></div><div class="grow"></div><button id="clear" class="square" data-icon="trash" aria-label="Remove selected brawler"></button><button class="primary" id="coach" data-icon="bolt">Coach</button></div>
-</section>
-<section class="pool">
-<div class="row line"><h2>Brawlers</h2><small id="total"></small><div class="grow"></div><button id="quick" class="pill" aria-pressed="false">Top bans</button><button id="filter" class="pill" data-icon="filter">Filters</button></div>
-<div class="row search"><span data-icon="search"></span><input id="q" type="search" placeholder="Find a brawler" aria-label="Find a brawler" autocomplete="off" autocorrect="off" spellcheck="false"></div>
-<div id="quickInfo" hidden></div><div id="choices" class="chips"></div>
-<div class="grid" id="roster"></div>
-</section>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<header>
+ <div class="wrap mast">
+  <a class="brand" href="#draft" aria-label="Brawl Coach"><img src="icon192.png" alt="" width="44" height="44">Brawl<span>Coach</span></a>
+  <nav id="primaryNav" aria-label="Main">
+   <button id="goDraft" data-icon="draft" aria-current="page">Draft</button>
+   <button id="counters" data-icon="swords">Counters</button>
+   <button id="practice" data-icon="target">Practice</button>
+   <button id="tools" data-icon="hub" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">Tools</button>
+   <button id="profile" data-icon="player">Player</button>
+  </nav>
+  <div class="row utilities">
+   <button id="health" title="Check data sources"><span id="signal">Data status</span></button>
+   <button id="settings" class="square" data-icon="settings" aria-label="Settings and data"></button>
+  </div>
+ </div>
+</header>
+<main class="wrap" id="draft">
+ <div class="heading row">
+  <h1>Ranked draft</h1><span id="season" hidden></span>
+  <div class="grow"></div>
+  <button class="jump" data-icon="plan" data-open="plan34">Ban plan</button>
+  <button class="jump" data-icon="tiers" data-open="overall">Tier list</button>
+ </div>
+ <section class="board" aria-label="Match board">
+  <div class="match">
+   <button id="arena" aria-label="Change mode and map"></button>
+   <div class="row turn">
+    <button id="first" data-icon="swap"></button>
+    <div class="grow"></div>
+    <button id="undo" class="square" aria-label="Undo last change" data-icon="undo" title="Undo"></button>
+    <button id="reset" class="square" aria-label="Reset draft" data-icon="reset" title="Reset draft"></button>
+   </div>
+   <div class="row line">
+    <h2>Bans</h2><small id="count"></small><div class="grow"></div>
+    <button id="plan" aria-label="Protect a planned pick from ban suggestions"></button>
+    <button id="skip">Go to picks <span data-icon="right"></span></button>
+   </div>
+   <div id="bans"></div>
+   <div class="teams">
+    <div><h2>Your team</h2><div id="ally"></div></div>
+    <div><h2>Opponents</h2><div id="enemy"></div></div>
+   </div>
+  </div>
+  <div id="action" class="row">
+   <div aria-live="polite" aria-atomic="true"><small id="selecting">SELECTING</small><strong id="target"></strong></div>
+   <div class="grow"></div>
+   <button id="clear" class="square" data-icon="trash" aria-label="Remove selected brawler"></button>
+   <button class="primary" id="coach" data-icon="bolt">Coach</button>
+  </div>
+  <div class="recs" id="recommendations">
+   <div class="row"><h2 id="recTitle">Suggested bans</h2><div class="grow"></div><button id="recDetails">View analysis <span data-icon="right"></span></button></div>
+   <div id="recList"></div>
+  </div>
+ </section>
+ <section class="pool" aria-label="Brawler selection">
+  <div class="poolControls">
+   <div class="row line">
+    <h2>Brawlers</h2><small id="total"></small><div class="grow"></div>
+    <button id="quick" class="pill" aria-pressed="false">Top bans</button>
+    <button id="filter" class="pill" data-icon="filter">Filters</button>
+   </div>
+   <div class="row search"><span data-icon="search"></span><input id="q" type="search" placeholder="Find a brawler" aria-label="Find a brawler" aria-keyshortcuts="/" autocomplete="off" autocorrect="off" spellcheck="false"><kbd>/</kbd></div>
+   <div id="quickInfo" hidden></div>
+   <div id="choices" class="chips" aria-label="Brawler groups"></div>
+  </div>
+  <div class="grid" id="roster" tabindex="0" role="region" aria-label="Brawler roster"></div>
+ </section>
 </main>
-<footer class="wrap">BRAWL COACH &nbsp; / &nbsp; V3.4 <span>Unofficial fan project</span></footer>
-<dialog id="modal" aria-labelledby="title"><div class="row line"><h2 id="title"></h2><div class="grow"></div><button id="close" class="square" aria-label="Close" data-icon="x"></button></div><div id="body"></div></dialog>
+<footer class="wrap"><span>BRAWL COACH &nbsp; / &nbsp; V3.5</span><span>Unofficial fan project</span></footer>
+
+<dialog id="drawer" aria-labelledby="hubTitle">
+ <div class="row line"><h2 id="hubTitle">Tools</h2><div class="grow"></div><button id="exitHub" data-icon="x" class="square" aria-label="Close tools"></button></div>
+ <div class="row search"><span data-icon="search"></span><input id="findTool" aria-label="Find a tool" type="search" placeholder="Search tools" autocomplete="off" autocorrect="off"></div>
+ <div id="directory">
+  <section><h3>Draft &amp; practice</h3>
+   <button id="mapNav" data-icon="map"><span>Maps<small>Rotation &amp; pinned maps</small></span></button>
+   <button id="plan34" data-icon="plan"><span>Ban planner<small>Team composition &amp; bans</small></span></button>
+   <button data-open="counters" data-icon="swords"><span>Counters<small>Matchups by map</small></span></button>
+   <button data-open="practice" data-icon="target"><span>Practice<small>Competitive draft drills</small></span></button>
+  </section>
+  <section><h3>Meta &amp; research</h3>
+   <button id="meta" data-icon="chart"><span>Map stats<small>Picks, bans &amp; trios</small></span></button>
+   <button id="overall" data-icon="tiers"><span>Tier list<small>Ranks &amp; saved brawlers</small></span></button>
+   <button id="trend34" data-icon="trend"><span>Trends<small>Rising &amp; falling picks</small></span></button>
+   <button id="build" data-icon="gear"><span>Builds<small>Gadgets, powers &amp; gears</small></span></button>
+   <button id="notes" data-icon="news"><span>Patch notes<small>Buffs, nerfs &amp; news</small></span></button>
+   <button data-open="health" data-icon="pulse"><span>Data status<small>Sources &amp; refresh times</small></span></button>
+  </section>
+  <section><h3>Player &amp; settings</h3>
+   <button data-open="profile" data-icon="player"><span>Player tracker<small>Profile, sync &amp; results</small></span></button>
+   <button data-open="settings" data-icon="settings"><span>Settings<small>Rank, display &amp; CSV</small></span></button>
+  </section>
+ </div>
+ <p id="noTools" hidden>No tools found. Try “map” or “rank”.</p>
+</dialog>
+<dialog id="modal" aria-labelledby="title">
+ <div class="row line"><button id="toHub" class="square" aria-label="All tools" title="All tools" data-icon="hub"></button><h2 id="title"></h2><div class="grow"></div><button id="close" class="square" aria-label="Close" data-icon="x"></button></div>
+ <div id="body"></div>
+</dialog>
 <input hidden id="file" type="file" accept=".csv,text/csv">
 <div id="toast" role="status"></div>
-<script src="roster.js"></script><script src="app.js"></script>
+<script src="roster.js"></script>
+<script src="app.js"></script>
 </body></html>

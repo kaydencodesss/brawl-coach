@@ -3,6 +3,18 @@ const $=id=>document.getElementById(id);
 const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const paths={
+ draft:'M3 4h7v16H3zM14 4h7v6h-7zM14 14h7v6h-7z',
+ swords:'M3 3l4 1 12 13-2 2L4 7zM15 20l5-5M19 19l2 2M14.5 8.5 19 4l2-1-1 4-3.8 4M9 14l-5 5M4 15l5 5M5 19l-2 2',
+ hub:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ player:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a8 6 0 0 1 16 0v1',
+ target:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 1v5M12 18v5M1 12h5M18 12h5M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ tiers:'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ plan:'M3 3h6v6H3zM16 4l5 5M21 4l-5 5M3 16l5 5M8 16l-5 5M11 19h5q3 0 3-3v-3m-3 3 3-3 3 3',
+ trend:'M2 18l7-8 4 4 9-10M15 4h7v7',chart:'M3 20V4M3 20h18M8 16v-5M13 16V6M18 16V9',
+ gear:'M12 2 3 7v10l9 5 9-5V7ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ news:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h4',
+ pulse:'M2 12h5l3-8 4 16 3-8h5',
+
  map:'M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
  shield:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 11l2 2 4-4',
  star:'M12 2l3 6.5 7 .9-5 5 .9 7-5.9-3.2-6.1 3.2 1-7-5-5L9 8.5Z',
@@ -93,18 +105,18 @@ function pickHistory(){
  return [6,7,8].map(i=>{const d=state.decisions?.[i];return d&&d.id===state.slots[i]&&d.before===draftKey(i)?d:null}).filter(Boolean)
 }
 function resultPanel(log){
- const scored=log.filter(g=>['3.3','3.4'].includes(g.pick?.v));
+ const scored=log.filter(g=>['3.3','3.4','3.5'].includes(g.pick?.v));
  const top=scored.filter(g=>g.pick.top.includes(g.pick.id)),other=scored.filter(g=>!g.pick.top.includes(g.pick.id));
  const choices=pickHistory();
  return (choices.length?'<label>Your brawler<select id="played"><option value="">Log without a pick</option>'+choices.map(d=>'<option value="'+d.id+'">'+html(byId.get(d.id)?.name)+' · '+(d.top.includes(d.id)?'Top 3':'Outside top 3')+'</option>').join('')+'</select></label>':'<p>Enter picks in draft order to compare results.</p>')+
- '<details><summary>Coach results · '+scored.length+' tagged games</summary><p>V3.3 and V3.4 suggestions recorded before your pick. Small samples and matchup differences can skew results. These records cannot establish a causal win-rate change.</p>'+line('Top 3',totals(top))+line('Other picks',totals(other))+scored.slice(0,8).map(g=>'<p>'+html(g.map)+' · '+html(byId.get(g.pick.id)?.name)+' · '+html(g.r)+'<br><small>Top 3 · '+html(g.pick.top.map(id=>byId.get(id)?.name).join(', '))+'</small></p>').join('')+'</details>'
+ '<details><summary>Coach results · '+scored.length+' tagged games</summary><p>Suggestions recorded before your pick. Small samples and matchup differences can skew results. These records cannot establish a causal win-rate change.</p>'+line('Top 3',totals(top))+line('Other picks',totals(other))+scored.slice(0,8).map(g=>'<p>'+html(g.map)+' · '+html(byId.get(g.pick.id)?.name)+' · '+html(g.r)+'<br><small>Top 3 · '+html(g.pick.top.map(id=>byId.get(id)?.name).join(', '))+'</small></p>').join('')+'</details>'
 }
 function assign(id,i=state.target){
  if(i<0||state.slots.includes(id)||!byId.has(id))return;
  $('q').value='';$('q').blur();
  recent=[id,...recent.filter(v=>v!==id)].slice(0,16);save('bc_recent',recent);
  const capture=i>=6&&i<9&&i===state.target&&i===nextPick()&&!state.slots[i]&&order().slice(order().indexOf(i)+1).every(x=>!state.slots[x]);
- const decision=capture?{v:'3.4',before:draftKey(i),id,top:analysis().slice(0,3).map(x=>x.b.id)}:null;
+ const decision=capture?{v:'3.5',before:draftKey(i),id,top:analysis().slice(0,3).map(x=>x.b.id)}:null;
  change(()=>{state.slots[i]=id;
  if(i>=6&&i<9){state.decisions??={};state.decisions[i]=decision}
  if(state.plan===id)state.plan=null;
@@ -132,15 +144,15 @@ function draw(){
  $('selecting').textContent=state.target<0?'FINISHED':state.slots[state.target]?'REPLACING':'SELECTING';
  $('quick').hidden=state.target<0;
  if(state.target<0)quick=false;
- $('quick').textContent=state.target<6?'Top bans':state.target>=9?'Threats':'Top picks';
+ $('quick').textContent=quickTitle();
  $('skip').hidden=nextPick()<0||state.target>=6;
  $('clear').hidden=!state.slots[state.target];
- chips();grid()
+ chips();grid();featured()
 }
 function chips(){
  const oldScroll=$('choices').scrollLeft;
- const roles=['All','Recent',...new Set(roster.map(b=>b.role).sort())];
- $('choices').innerHTML=roles.map(n=>'<button data-role="'+html(n)+'" class="'+(role===n?'on':'')+'">'+html(n)+'</button>').join('');
+ const roles=['All','Saved','Recent',...new Set(roster.map(b=>b.role).sort())];
+ $('choices').innerHTML=roles.map(n=>'<button data-role="'+html(n)+'" aria-pressed="'+(role===n)+'" class="'+(role===n?'on':'')+'">'+html(n)+'</button>').join('');
  $('choices').scrollLeft=oldScroll;
  $('filter').classList.toggle('on',rarity!=='All'||sort!=='Name'||available)
 }
@@ -148,11 +160,12 @@ function grid(){
  const query=key($('q').value);
  const rates=new Map();
  const ranked=quick&&!query;
- $('quick').setAttribute('aria-pressed',String(quick));
- $('quick').classList.toggle('on',quick);
+ $('quick').textContent=ranked?'All brawlers':quickTitle();
+ $('quick').setAttribute('aria-pressed',String(ranked));
+ $('quick').classList.toggle('on',ranked);
  $('choices').hidden=ranked;
  $('quickInfo').hidden=!ranked;
- let options=roster.filter(b=>key(b.name).includes(query)&&(!available||!state.slots.includes(b.id))&&(query||(role==='All'||(role==='Recent'?recent.includes(b.id):b.role===role))&&(rarity==='All'||b.rarity===rarity)));
+ let options=roster.filter(b=>key(b.name).includes(query)&&(!available||!state.slots.includes(b.id))&&(query||(role==='All'||(role==='Recent'?recent.includes(b.id):role==='Saved'?shortlist.includes(b.id):b.role===role))&&(rarity==='All'||b.rarity===rarity)));
  if(ranked){
  const best=analysis().slice(0,10);
  options=best.map(r=>r.b);
@@ -168,12 +181,13 @@ function grid(){
  $('roster').innerHTML=options.map((b,k)=>{
  let i=state.slots.indexOf(b.id);
  return '<button class="tile '+(b.name.length>10?'tiny':b.name.length>=8?'long':'')+'" aria-label="'+html(b.name+' · '+b.role)+'" data-id="'+b.id+'" '+(i>=0?'disabled':'')+'>'+face(b,true)+(ranked?'<span class="place">'+(k+1)+'</span>':state.plan===b.id?'<span class="place">'+icon('shield')+'</span>':'')+(rates.has(b.id)?'<span class="rate">'+rates.get(b.id).toFixed(1)+'%</span>':'')+'<b>'+html(b.name)+'</b>'+(i>=0?'<i>'+(i<6?'BAN':i<9?'YOU':'OPP')+'</i>':'')+'</button>'
- }).join('')||'<div class="empty">No matches. <button class="outline" id="showAll">Clear filters</button></div>'
+ }).join('')||(role==='Saved'&&!query&&!shortlist.length?'<div class="empty">Save brawlers from the tier list to find them here.<button id="browseTiers" class="outline">Open tier list</button></div>':'<div class="empty">No matches. <button class="outline" id="showAll">Clear filters</button></div>')
 }
-$('quick').onclick=()=>{quick=!quick;$('q').value='';grid();$('roster').scrollTop=0};
+$('quick').onclick=()=>{quick=!quick||!!key($('q').value);if(!quick){role=rarity='All';chips()}$('q').value='';grid();$('roster').scrollTop=0};
 $('q').oninput=()=>{grid();$('roster').scrollTop=0};
 $('choices').onclick=e=>{let t=e.target.closest('[data-role]');if(t){role=t.dataset.role;$('q').value='';quick=false;chips();grid();$('roster').scrollTop=0}};
 $('roster').onclick=e=>{
+ if(e.target.id==='browseTiers'){savedOnly=false;tierSearch='';tierBoard();return}
  if(e.target.id==='showAll'){role=rarity='All';quick=false;available=false;save('bc_free',false);$('q').value='';chips();grid();return}
  let t=e.target.closest('[data-id]');if(!t)return;
  if(state.target<0){notify('Select a slot to replace a pick.');return}
@@ -187,10 +201,94 @@ $('skip').onclick=()=>{state.target=nextPick();draw()};
 $('undo').onclick=()=>{if(log.length){state=JSON.parse(log.pop());draw()}};
 $('reset').onclick=()=>{change(()=>{state.slots.fill(null);state.decisions={};state.plan=null;state.target=0;$('q').value='';role=rarity='All'});notify('Draft cleared. Tap undo to restore.')};
 const modal=$('modal');
-function panel(title,contents){$('body').onclick=null;$('title').textContent=title;$('body').innerHTML=contents;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function panel(title,contents){navState(toolGroup(title));$('body').onclick=null;$('title').textContent=title;$('body').innerHTML=contents;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function closePanel(){modal.close()}
 $('close').onclick=closePanel;
-modal.onclick=e=>{if(e.target===modal&&e.target.getBoundingClientRect().top>e.clientY)closePanel()};
+// One directory shared by touch navigation, the desktop header and keyboard search.
+const drawer=$('drawer');
+function filterTools(){
+ const q=key($('findTool').value);
+ let count=0;
+ document.querySelectorAll('#directory section').forEach(section=>{
+  let visible=false;
+  section.querySelectorAll('button').forEach(btn=>{
+   btn.hidden=!key(btn.innerText||btn.textContent).includes(q)&&!key(section.querySelector('h3').textContent).includes(q);
+   if(!btn.hidden){visible=true;count++}
+  });
+  section.hidden=!visible
+ });
+ $('noTools').hidden=!!count
+}
+function navState(id){
+ for(const b of document.querySelectorAll('#primaryNav button')){
+  if(b.id===id)b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current')
+ }
+}
+function openTools(){
+ if(modal.open)closePanel();
+ $('findTool').value='';filterTools();
+ if(!drawer.open)drawer.showModal();
+ drawer.scrollTop=0;navState('tools')
+}
+$('tools').onclick=$('toHub').onclick=openTools;
+$('exitHub').onclick=()=>drawer.close();
+$('findTool').oninput=filterTools;
+$('findTool').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing)document.querySelector('#directory button:not([hidden])')?.click()
+};
+$('goDraft').onclick=()=>window.scrollTo({top:0});
+for(const el of [drawer,modal]){
+ el.addEventListener('close',()=>{if(!modal.open&&!drawer.open)navState('goDraft')});
+ el.addEventListener('click',e=>{
+  if(e.target!==el)return;
+  const r=el.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close()
+ })
+}
+drawer.addEventListener('click',e=>{if(e.target.closest('#directory button'))drawer.close()},true);
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>$(b.dataset.open).click());
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.altKey)return;
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
+  e.preventDefault();if(!drawer.open)openTools();$('findTool').focus();
+ }else if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!modal.open&&!drawer.open&&!e.target.closest('input,textarea,select,[contenteditable]')){
+  e.preventDefault();$('q').focus();$('q').select()
+ }
+});
+function toolGroup(title){
+ return ({'Counter explorer':'counters','Draft practice':'practice','Player tracker':'profile',
+ 'Ban options':'goDraft','Your pick options':'goDraft','Opponent threats':'goDraft','Draft review':'goDraft','Brawler filters':'goDraft','Maps':'goDraft'})[title]||'tools'
+}
+function quickTitle(){
+ return state.target<0?'Review draft':state.target<6?'Top bans':state.target>=9?'Threats':'Top picks'
+}
+function featured(){
+ const done=state.target<0;
+ $('recommendations').hidden=done;
+ if(done||typeof window.innerWidth!=='number'||window.innerWidth<=800)return;
+ $('recTitle').textContent=state.target<6?'Suggested bans':state.target>=9?'Opponent threats':'Suggested picks';
+ $('recList').innerHTML=analysis().slice(0,3).map(({b},i)=>'<button data-rec="'+b.id+'" aria-label="'+html(label(state.target)+' · '+b.name)+'">'+face(b)+'<span><small>0'+(i+1)+'</small><b>'+html(b.name)+'</b></span></button>').join('')
+}
+$('recList').onclick=e=>{const b=e.target.closest('[data-rec]');if(b)assign(Number(b.dataset.rec))};
+$('recDetails').onclick=()=>$('coach').click();
+if(typeof matchMedia==='function')matchMedia('(min-width:801px)').addEventListener?.('change',featured);
+function sourceBadge(x){
+ const local=x.rows.length>0,primary=x.primary,extra=x.extra;
+ const label=local?'CSV':primary&&extra?'2 sources':primary?'BrawlZone':extra?'Ninja':'Tactical';
+ return '<span class="basis'+(primary&&extra?' dual':'')+'">'+label+'</span>'
+}
+function seasonStatus(){
+ const season=feed.ranked?.value?.season;
+ $('season').hidden=!season||!fresh('ranked');
+ $('season').textContent=season?'Season '+season:'';
+ const checked=Date.parse(feed.ranked?.checked);
+ const now=Date.now(),hours=Math.max(0,Math.floor((now-checked)/36e5));
+ const status=offline?'Offline':!season?'No feed':!fresh('ranked')?'Old data':$('health').dataset.ok!=='yes'?'Partial data':hours?'Ranked · '+hours+'h ago':'Ranked · <1h';
+ $('signal').textContent=status;
+ $('health').setAttribute('aria-label','Data status · '+status)
+}
+
 function select(id,label,items,selected){return '<label>'+label+'<select id="'+id+'">'+items.map(x=>'<option value="'+html(x)+'" '+(x===selected?'selected':'')+'>'+html(x)+'</option>').join('')+'</select></label>'}
 $('filter').onclick=()=>{
  panel('Brawler filters',select('class','Class',['All',...new Set(roster.map(b=>b.role).sort())],role)+select('rarity','Rarity',['All',...new Set(roster.map(b=>b.rarity))],rarity)+select('visibility','Availability',['Show all','Available only'],available?'Available only':'Show all')+select('sort','Sort by',['Name','Fit','Win rate'],sort)+'<p>Fit uses the coach rules. Win rate uses adjusted results from your imported CSV. Missing results sort last.</p><button id="apply" class="primary">Apply filters</button><button id="all" class="outline">Clear filters</button>');
@@ -517,7 +615,9 @@ function analysis(all=false){
  }
  adjustments(b,ctx,ban,opp,plan,record,placements,external,user,favor,risk);
  if(pos>=0)why.push(role+' for '+state.mode);
- return {b,why,risks,score,...info}
+ const primary=!!(record||freq||placements.length||why.some(s=>/^(Favorable vs |Trio )/.test(s))||risks.some(s=>/^(Unfavorable vs |Open map counter)/.test(s)));
+ const extra=why.some(s=>s.startsWith('Ninja ·'));
+ return {b,why,risks,score,primary,extra,...info}
  }).sort((a,b)=>b.score-a.score||a.b.name.localeCompare(b.b.name))
 }
 function featuredCard(){
@@ -546,7 +646,7 @@ $('coach').onclick=()=>{
  const list=analysis(),real=list.some(x=>x.rows.length);
  const planned=byId.get(state.plan);
  const lead=i<6&&planned?'Protecting '+html(planned.name)+' from suggested bans. ':i>=9?'From the opposing team’s perspective. ':'';
- panel(i<6?'Ban options':i<9?'Your pick options':'Opponent threats','<b>'+html(state.map)+' · '+html(label(i))+'</b><p>'+lead+'Tap to '+(i<6?'ban':i<9?'pick':'record a pick')+'. Based on draft rules'+(real?' and your CSV':canWeight()||tierSignals().length?' and Ranked samples':sampleOn()?' and a December sample':'')+'. Scores are tactical estimates. No live predictions.</p><div class="list">'+list.slice(0,8).map((x,n)=>'<button class="item" data-pick="'+x.b.id+'">'+face(x.b)+'<span><b>'+(n+1)+'. '+html(x.b.name)+'</b><small>'+html(x.why.join(' · ')||x.b.role)+'</small>'+(x.risks.length?'<small class="risk">'+html(x.risks.join(' · '))+'</small>':'')+(x.rows.length?'<small>'+html(x.rows.map(r=>r.rank+' '+r.win_rate+'% ('+r.sample_size+')'+(r.counter?' vs '+r.counter:'')+(r.ally?' with '+r.ally:'')).join(' · '))+'</small>':'')+'</span>'+icon('plus')+'</button>').join('')+'</div>'+featuredCard()+'<p>Ties sort A–Z. CSV figures are raw win rates with sample sizes.</p>');
+ panel(i<6?'Ban options':i<9?'Your pick options':'Opponent threats','<b>'+html(state.map)+' · '+html(label(i))+'</b><p>'+lead+'Tap to '+(i<6?'ban':i<9?'pick':'record a pick')+'. Based on draft rules'+(real?' and your CSV':canWeight()||tierSignals().length?' and Ranked samples':sampleOn()?' and a December sample':'')+'. Labels show which sources contributed. They do not predict win probability.</p><div class="list">'+list.slice(0,8).map((x,n)=>'<button class="item" data-pick="'+x.b.id+'">'+face(x.b)+'<span><b>'+(n+1)+'. '+html(x.b.name)+'</b>'+sourceBadge(x)+'<small>'+html(x.why.join(' · ')||x.b.role)+'</small>'+(x.risks.length?'<small class="risk">'+html(x.risks.join(' · '))+'</small>':'')+(x.rows.length?'<small>'+html(x.rows.map(r=>r.rank+' '+r.win_rate+'% ('+r.sample_size+')'+(r.counter?' vs '+r.counter:'')+(r.ally?' with '+r.ally:'')).join(' · '))+'</small>':'')+'</span>'+icon('plus')+'</button>').join('')+'</div>'+featuredCard()+'<p>Ties sort A–Z. CSV figures are raw win rates with sample sizes.</p>');
  $('body').onclick=e=>{let t=e.target.closest('[data-pick]');if(t){assign(+t.dataset.pick);closePanel()}}
 };
 
@@ -568,7 +668,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.4 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.5 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
@@ -603,7 +703,7 @@ async function sync(kind){
  const gear=Object.fromEntries(list.filter(b=>b.gadgets?.length&&b.starPowers?.length).map(b=>[b.id,[b.gadgets,b.starPowers].map(a=>a.map(i=>[i.name,i.description||'']))]));
  if(Object.keys(gear).length>80)save('bc3options',{checked:new Date().toISOString(),value:gear});
  const extra=list.filter(b=>b.released!==false).map(b=>[b.id,b.name,b.rarity?.name,b.class?.name]);
- populate([...catalog,...extra]);save('bc_roster',catalog);source='BrawlAPI + local';chips();grid()
+ populate([...catalog,...extra]);save('bc_roster',catalog);source='BrawlAPI + local';chips();grid();featured()
  }else{
  maps=list.filter(m=>Object.hasOwn(modes,m.gameMode?.name)&&typeof m.name==='string'&&Number.isInteger(m.id)).map(m=>({name:m.name,mode:m.gameMode.name,id:m.id}));
  save('bc_maps',maps)
@@ -644,14 +744,14 @@ const canWeight=()=>weight&&fresh('ranked')&&records().length&&['Blend','All Ran
 function statusDot(){
  const good=!!secondary()&&Date.now()-Date.parse(optionsCatalog().checked)<86400000&&!offline&&['ranked','bans','news','details'].every(k=>fresh(k)&&feed[k]?.checked===feed.attempt)&&!!feed.details&&Object.keys(mapRows()).every(n=>feed.details.value[n]?.vs.length&&feed.details.value[n]?.trios.length)&&['maps','brawlers'].every(k=>Date.now()-read('bc3'+k,0)<86400000);
  $('health').dataset.ok=good?'yes':'no';
- $('health').setAttribute('aria-label',good?'Status, recent checks':'Status, check coverage')
+ seasonStatus()
 }
 async function refreshFeed(){
  try{
  const r=await fetch('https://raw.githubusercontent.com/kaydencodesss/brawl-coach/main/feed.json',{cache:'no-store',credentials:'omit'});
  if(!r.ok)throw Error();
  const j=await r.json();if(!j.attempt||!j.ranked?.value.maps||Date.parse(j.attempt)<Date.parse(feed.attempt))throw Error();
- if(j.ranked.checked!==j.details?.checked)j.details=null;feed=j;save('bc3feed',j);offline=false;grid()
+ if(j.ranked.checked!==j.details?.checked)j.details=null;feed=j;save('bc3feed',j);offline=false;grid();featured()
  }catch{offline=true}
  statusDot()
 }
@@ -763,7 +863,7 @@ function tierBoard(){
  results.map(({m,rate,n,place},i)=>'<button class="tierMap" data-open-map="'+i+'"><span>'+html(m.name)+'<small>'+html(m.mode)+' · #'+place+(n?' · '+n.toLocaleString()+' battles':' · count unavailable')+'</small></span><b>'+rate+'%</b></button>').join(''));
  const back=()=>{tierBoard();modal.scrollTop=priorScroll};
  $('backTiers').onclick=back;
- $('starTier').onclick=()=>{shortlist=shortlist.includes(b.id)?shortlist.filter(x=>x!==b.id):[...shortlist,b.id];save('bcShortlist',shortlist);back()};
+ $('starTier').onclick=()=>{shortlist=shortlist.includes(b.id)?shortlist.filter(x=>x!==b.id):[...shortlist,b.id];save('bcShortlist',shortlist);if(role==='Saved')grid();back()};
  $('body').onclick=e=>{const el=e.target.closest('[data-open-map]');if(el)chooseMap(results[+el.dataset.openMap].m,false)}
  };
  paint()
@@ -1071,7 +1171,7 @@ function practice(i=0,choice=''){
  const [title,prompt,used,answers,note,url]=drillDeck[i];
  const match=answers.split('|').includes(choice);
  lab('Draft practice',tabs34(0)+'<small>DRILL '+(i+1)+' / '+drillDeck.length+' · Reconstructed situation</small><h3>'+title+'</h3>'+box(prompt)+
- (choice?box(line('Your pick',choice)+line('Played',answers.replace('|',' + '))+'<b>'+(match?'Same pick':'Different choice')+'</b><p>'+note+'</p>'+link(url,'Review source ↗')):'<form id="drillForm">'+chooser('guess','Choose your pick',used.split('|'))+'<button class="primary wide">Reveal pick</button></form>')+
+ (choice?box(line('Your pick',choice)+line('Played',answers.replace('|',' + '))+'<b>'+(match?'Same pick':'Different choice')+'</b><p>'+note+'</p>'+link(url,'Review source')):'<form id="drillForm">'+chooser('guess','Choose your pick',used.split('|'))+'<button class="primary wide">Reveal pick</button></form>')+
  '<button id="nextDrill" class="wide">Next drill →</button><p>Partial drafts. Explanations are coach analysis. A match is not a score for pick quality. Practice leaves your draft untouched.</p>');
  if(!choice)$('drillForm').onsubmit=e=>{e.preventDefault();if($('guess').value)practice(i,$('guess').value);else notify('Choose a brawler first')};
  $('nextDrill').onclick=()=>practice((i+1)%drillDeck.length)
@@ -1124,7 +1224,7 @@ function planner(){
  '<h3>Your team'+(plan&&group.length<3?' + plan':'')+'</h3>'+coverage(plan&&group.length<3?[...group,plan]:group)+'<h3>Opponent</h3>'+coverage(team(9))+
  '<p>Role estimates count brawlers covering each job. A zero suggests a gap.</p><h3>Personal picks</h3>'+
  (user.ready?'<button class="wide" id="personal34">'+(user.enabled?'On · disable':'Off · enable')+' for #'+html(user.tag)+'</button><p>Weights synced power levels and your last 50 manually tagged decisions per brawler after 10 games.</p>':'<p>Off until a synced profile with power levels is less than 24 hours old. Open Player to sync.</p>'));
- $('side34').onclick=()=>{change(()=>state.first=!state.first);planner()};
+ $('side34').onclick=()=>{$('first').onclick();planner()};
  $('protect34').onchange=e=>{change(()=>state.plan=findB(e.target.value)?.id||null);planner()};
  if(user.ready)$('personal34').onclick=()=>{save('personal_'+user.tag,!user.enabled);draw();planner()};
  $('body').onclick=e=>{const id=e.target.closest('[data-ban34]')?.dataset.ban34;if(id){assign(Number(id),ix);planner()}}
@@ -1145,12 +1245,12 @@ function trends(start){
  const cur=feed.ranked&&{checked:feed.ranked.checked,maps:mapRows()},list=(feed.daily||[]).filter(d=>d.checked<cur?.checked);
  const prev=list.find(d=>d.checked===start)||list[0];
  const rows=prev?movements(prev,cur):[];
- const show=items=>box(items.slice(0,10).map(x=>line(displayB(x.name),(x.delta>0?'+':'')+x.delta+' pp · '+x.count+' maps')).join('')||'No measured movement');
+ const show=items=>box(items.slice(0,10).map(x=>line(displayB(x.name),(x.delta>0?'+':'')+x.delta+' pp · '+x.count+(x.count===1?' map':' maps'))).join('')||'No measured movement');
  const extra=secondary();
  lab('Meta trends',tabs34(3)+'<h3>Ranked movement</h3>'+
  (prev?'<label>Compare from<select id="since34">'+list.map(d=>'<option '+(prev===d?'selected':'')+' value="'+html(d.checked)+'">'+dateLabel(d.checked)+'</option>').join('')+'</select></label><p>Through '+dateLabel(cur.checked)+'</p><h3>Rising</h3>'+show(rows.filter(x=>x.delta>0))+'<h3>Falling</h3>'+show(rows.filter(x=>x.delta<0).reverse()):box('Collecting snapshots. A comparison needs two dated samples.'))+
  '<p>Average change in adjusted win rate on matching BrawlZone top lists, in percentage points. Each shared map needs 100 decisions in both samples. Overlapping samples cannot isolate a patch effect.</p><button class="wide" id="patch34">Review balance notes ↗</button>'+
- '<h3>Second source · Blend</h3>'+link(ninjaLink,'Brawl Time Ninja ↗')+
+ '<h3>Second source · Blend</h3>'+link(ninjaLink,'Brawl Time Ninja')+
  (extra?'<p>Updated '+extra.checked.slice(0,10)+' · '+Object.keys(extra.value.maps).length+' maps · '+(weight&&state.rank==='Blend'&&!samples().size&&mapName()?'Blend enabled':'Inactive')+'</p>'+box((extra.value.maps[mapName()]||[]).map(([n,v])=>line(displayB(n),'+'+v+'% advantage')).join('')||'No second list for this map.')+'<small>Overall Ranked bans</small>'+box(Object.entries(extra.value.bans).map(([n,v])=>line(displayB(n),v+'%')).join('')):'<p>No recent second sample. Secondary weighting off.</p>'));
  if(prev)$('since34').onchange=e=>trends(e.target.value);
  $('patch34').onclick=()=>$('notes').onclick()
@@ -1160,7 +1260,7 @@ $('trend34').onclick=()=>trends();
 
 applyStars();
 statusDot();
-if(typeof location!=='undefined'){refreshFeed();setInterval(refreshFeed,3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Date.parse(feed.attempt||0)>3600000)refreshFeed()})}
+if(typeof location!=='undefined'){refreshFeed();setInterval(refreshFeed,3600000);setInterval(statusDot,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Date.parse(feed.attempt||0)>3600000)refreshFeed()})}
 draw();sync('brawlers');sync('maps');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
  const alreadyControlled=!!navigator.serviceWorker.controller;

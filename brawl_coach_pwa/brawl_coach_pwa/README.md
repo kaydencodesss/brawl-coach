@@ -1,4 +1,4 @@
-# Brawl Coach 3.3
+# Brawl Coach 3.5
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -61,3 +61,17 @@ Draft reviews used English automatic captions from SpenLC (ESl7HUWOpps, 2m38), C
 Practice uses four partial reconstructions (one World Finals discussion and three creator reviews). The explanations are tactical interpretations. Counters separates featured BrawlZone pair shifts from directional role estimates. Plan uses the active map, pick order, visible lineup and protected pick. The coverage counts are rule-based. Optional personalization in Plan only applies to ally picks with a synced profile less than 24 hours old. Form uses the last 50 manually tagged non-draw games per brawler with a minimum of ten.
 
 Blend adds bounded Brawl Time Ninja Ranked top-three map advantage and overall ban bonuses when the dated secondary sample is under 72 hours old. The December 24 seed covers 18 maps. https://brawltime.ninja/tier-list/ranked is checked during feed refresh. Missing map entries are neutral. CSV overrides and specific rank filters bypass this supplement. Tier lists retain the BrawlZone method. Trends retain up to 32 snapshots, comparing adjusted rates on shared top lists with 100+ decisions per map in each sample. Selection bias and overlapping samples apply. This cannot measure the causal effect of a patch.
+
+## V3.5 navigation and layout
+
+Draft is the default view. The top navigation becomes a bottom bar at 800 CSS pixels and below. Counters, Practice and Player open directly. Tools opens a searchable directory with three groups.
+
+- Draft & practice contains Maps, Ban planner, Counters and Practice.
+- Meta & research contains Map stats, Tier list, Trends, Builds, Patch notes and Data status.
+- Player & settings contains Player tracker and Settings.
+
+Tap the map to change it. The draft heading has shortcuts to Ban plan and Tier list. Tap the grid in a panel to switch tools. Close returns to the draft. Press Ctrl or Command plus K to search tools or / to find a brawler. Saved uses the same shortlist as Tier list.
+
+The 12-column layout caps at 1240px with five columns for the match and seven for the roster. On larger screens the three quick suggestions apply a selection directly. On small screens use Top bans or Top picks, or open Coach for explanations. The active turn sticks while the roster scrolls. Layout QA lives in qa/layout.html at the repository root.
+
+Coach shows whether a suggestion used a CSV row, BrawlZone data, Brawl Time Ninja data, both community sources or only tactical rules. These describe available inputs. They do not measure predictive accuracy. The header shows Ranked check age when data checks pass and otherwise flags limited coverage. Open Data status for timestamps by source.
