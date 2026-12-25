@@ -1,0 +1,64 @@
+"""Collect public aggregate figures only. Retain the last usable component on failure."""
+from html.parser import HTMLParser
+from urllib.request import urlopen,Request
+from urllib.parse import urljoin,urlparse
+import re, json, datetime, pathlib
+class Page(HTMLParser):
+ def __init__(self,url):
+  super().__init__()
+  self.links=[]; self.words=[]; self.skip=False; self.anchor=None
+  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.0 personal fan project'}),timeout=20) as r:
+   self.feed(r.read(7000000).decode('utf8','replace'))
+  self.text=' '.join(' '.join(self.words).split())
+ def handle_starttag(self,t,a):
+  if t in ('script','style'):self.skip=True
+  if t=='a':self.anchor=(dict(a).get('href',''),len(self.words))
+ def handle_endtag(self,t):
+  if t in ('script','style'):self.skip=False
+  if t=='a' and self.anchor:
+   href,i=self.anchor
+   self.links.append((href,' '.join(' '.join(self.words[i:]).split())))
+   self.anchor=None
+ def handle_data(self,s):
+  if not self.skip:self.words.append(s)
+path=pathlib.Path('feed.json')
+out=json.loads(path.read_text()) if path.exists() else {}
+now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+def save(k,v):
+ out[k]={'checked':now,'value':v}
+ print(k,'ok')
+try:
+ p=Page('https://brawlzone.net/ranked')
+ print(p.text[:380])
+ season=int(re.search(r'season\s+(\d+)',p.text,re.I)[1])
+ data={}
+ for href,name in p.links:
+  if '/maps/' not in href or not name or len(name)>45:continue
+  match=re.search(re.escape(name)+r'.{0,80}?([\d,]+) ranked battles.{0,55}?brawlers seen(.{0,450}?)Best trio',p.text,re.I)
+  if not match:continue
+  rows=re.findall(r'[123]\s+([\w.& -]{2,28}?)\s+([\d,]+) battles here\s*([\d.]+)\s*%',match[2])
+  if rows:data[name]=[[b,int(n.replace(',','')),float(w)] for b,n,w in rows]
+ if len(data)>=12:save('ranked',{'season':season,'maps':data})
+ else:print('Incomplete map sample',len(data))
+except Exception as e:print('Ranked unavailable',e)
+try:
+ p=Page('https://brawlzone.net/ranked/stats')
+ bans={}
+ for url,s in p.links:
+  if '/brawlers/' in url and re.fullmatch(r'\d+(?:\.\d+)?\s*%',s):
+   bans[url.rstrip('/').split('/')[-1]]=float(s.strip('% '))
+ if len(bans)>=5 and 'Mythic and up' in p.text:save('bans',bans)
+ else:print('Bans unavailable',p.text[:240])
+except Exception as e:print('Bans unavailable',e)
+try:
+ base='https://supercell.com/brawlstars/en/blog/'
+ p=Page(base)
+ links={}
+ for href,title in p.links:
+  u=urljoin(base,href)
+  if urlparse(u).hostname=='supercell.com' and '/blog/' in u and re.search('release notes|balance changes|maintenance|patch notes',title,re.I) and 16<len(title)<200:
+   links[u]=title
+ if links:save('news',list(links.items())[:8])
+except Exception as e:print('News unavailable',e)
+out['attempt']=now
+path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
