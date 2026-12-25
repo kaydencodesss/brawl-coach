@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brawl Coach</title>
+<meta name="theme-color" content="#09090d"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap row"><img class="logo" src="icon.svg" alt=""><h1>BRAWL <em>COACH</em></h1><div class="grow"></div>
+<button id="mapNav" class="pill" data-icon="map">Maps</button>
+<button id="settings" class="square" data-icon="settings" aria-label="Settings and data"></button></div></header>
+<main class="wrap">
+<section class="board">
+<button id="arena" aria-label="Change mode and map"></button>
+<div class="row turn"><button id="first" data-icon="swap"></button><div class="grow"></div><button id="undo" class="square" aria-label="Undo last change" data-icon="undo"></button><button class="square" data-icon="reset" id="reset" aria-label="Reset draft"></button></div>
+<div class="row line"><h2>Bans</h2><small id="count"></small><div class="grow"></div><button id="plan" aria-label="Protect a planned pick from ban suggestions"></button><button id="skip">Go to picks ›</button></div>
+<div id="bans"></div>
+<div class="teams"><div><h2>Your team</h2><div id="ally"></div></div><div><h2>Opponents</h2><div id="enemy"></div></div></div>
+<div id="action" class="row"><div><small id="selecting">SELECTING</small><strong id="target" aria-live="polite"></strong></div><div class="grow"></div><button id="clear" class="square" data-icon="trash" aria-label="Remove selected brawler"></button><button class="primary" id="coach" data-icon="bolt">Coach</button></div>
+</section>
+<section class="pool">
+<div class="row line"><h2>Brawlers</h2><small id="total"></small><div class="grow"></div><button id="quick" class="pill" aria-pressed="false">Top bans</button><button id="filter" class="pill" data-icon="filter">Filters</button></div>
+<div class="row search"><span data-icon="search"></span><input id="q" type="search" placeholder="Find a brawler" aria-label="Find a brawler" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+<div id="quickInfo" hidden></div><div id="choices" class="chips"></div>
+<div class="grid" id="roster"></div>
+</section>
+</main>
+<footer class="wrap">BRAWL COACH &nbsp; / &nbsp; V2.2 <span>Unofficial fan project</span></footer>
+<dialog id="modal" aria-labelledby="title"><div class="row line"><h2 id="title"></h2><div class="grow"></div><button id="close" class="square" aria-label="Close" data-icon="x"></button></div><div id="body"></div></dialog>
+<input hidden id="file" type="file" accept=".csv,text/csv">
+<div id="toast" role="status"></div>
+<script src="roster.js"></script><script src="app.js"></script>
+</body></html>
