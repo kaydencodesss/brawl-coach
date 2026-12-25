@@ -64,7 +64,7 @@ Blend adds bounded Brawl Time Ninja Ranked top-three map advantage and overall b
 
 ## V3.5 navigation and layout
 
-Draft is the default view. The top navigation becomes a bottom bar at 800 CSS pixels and below. Counters, Practice and Player open directly. Tools opens a searchable directory with three groups.
+Draft is the default view. The top navigation becomes a bottom bar at 800 CSS pixels and below, with a compact two-pane exception for landscape phones. Counters, Practice and Player open directly. Tools opens a searchable directory with three groups.
 
 - Draft & practice contains Maps, Ban planner, Counters and Practice.
 - Meta & research contains Map stats, Tier list, Trends, Builds, Patch notes and Data status.
@@ -72,6 +72,6 @@ Draft is the default view. The top navigation becomes a bottom bar at 800 CSS pi
 
 Tap the map to change it. The draft heading has shortcuts to Ban plan and Tier list. Tap the grid in a panel to switch tools. Close returns to the draft. Press Ctrl or Command plus K to search tools or / to find a brawler. Saved uses the same shortlist as Tier list.
 
-The 12-column layout caps at 1240px with five columns for the match and seven for the roster. On larger screens the three quick suggestions apply a selection directly. On small screens use Top bans or Top picks, or open Coach for explanations. The active turn sticks while the roster scrolls. Layout QA lives in qa/layout.html at the repository root.
+The 12-column layout caps at 1240px with five columns for the match and seven for the roster. On larger screens the three quick suggestions apply a selection directly. On small screens use Top bans or Top picks, or open Coach for explanations. The active turn sticks while the roster scrolls. Layout QA lives in qa/layout.html at the repository root. Run node qa/navigation.cjs from the repository root to check the main routes, shortcuts and draft preservation.
 
 Coach shows whether a suggestion used a CSV row, BrawlZone data, Brawl Time Ninja data, both community sources or only tactical rules. These describe available inputs. They do not measure predictive accuracy. The header shows Ranked check age when data checks pass and otherwise flags limited coverage. Open Data status for timestamps by source.

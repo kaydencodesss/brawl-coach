@@ -10,7 +10,7 @@ button {border:1px solid #726492;padding:6px 9px;background:#302647;color:white}
 iframe{display:block;border:0}
 </style></head>
 <body>
-<header><button>320×568</button><button>375×667</button><button>390×844</button><button>430×932</button><button>768×1024</button><button>844×390</button><button>1024×768</button><button>1364×900</button><output aria-live="polite"></output></header>
+<header><button>320×568</button><button>375×667</button><button>390×844</button><button>430×932</button><button>768×1024</button><button>667×375</button><button>844×390</button><button>1024×768</button><button>1364×900</button><output aria-live="polite"></output></header>
 <iframe title="Draft layout" width="390" height="844" src="../brawl_coach_pwa/brawl_coach_pwa/"></iframe>
 <script>
 const frame=document.querySelector('iframe'),results=document.querySelector('output');
@@ -28,6 +28,7 @@ function check(){
  for(const el of doc.querySelectorAll('header, main, #primaryNav, .heading, .turn, .line, .match, #action, #roster, .pool, .slot, .tile, #recList, dialog[open]')){
   if(el.scrollWidth>el.clientWidth+2)issues.push(el.id||el.className||el.tagName);
  }
+ if(Number(frame.height)<=500&&rect(doc.querySelector('#coach')).bottom>Number(frame.height))issues.push('Coach below fold');
  results.textContent=frame.width+'px · '+tiles.length+' tiles · '+(issues.length?[...new Set(issues)].join(', '):'Pass')
 }
 for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{

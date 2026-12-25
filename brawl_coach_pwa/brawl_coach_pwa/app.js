@@ -183,7 +183,7 @@ function grid(){
  return '<button class="tile '+(b.name.length>10?'tiny':b.name.length>=8?'long':'')+'" aria-label="'+html(b.name+' · '+b.role)+'" data-id="'+b.id+'" '+(i>=0?'disabled':'')+'>'+face(b,true)+(ranked?'<span class="place">'+(k+1)+'</span>':state.plan===b.id?'<span class="place">'+icon('shield')+'</span>':'')+(rates.has(b.id)?'<span class="rate">'+rates.get(b.id).toFixed(1)+'%</span>':'')+'<b>'+html(b.name)+'</b>'+(i>=0?'<i>'+(i<6?'BAN':i<9?'YOU':'OPP')+'</i>':'')+'</button>'
  }).join('')||(role==='Saved'&&!query&&!shortlist.length?'<div class="empty">Save brawlers from the tier list to find them here.<button id="browseTiers" class="outline">Open tier list</button></div>':'<div class="empty">No matches. <button class="outline" id="showAll">Clear filters</button></div>')
 }
-$('quick').onclick=()=>{quick=!quick||!!key($('q').value);if(!quick){role=rarity='All';chips()}$('q').value='';grid();$('roster').scrollTop=0};
+$('quick').onclick=()=>{quick=!quick||!!key($('q').value);if(!quick){role=rarity='All';chips();$('choices').scrollLeft=0}$('q').value='';grid();$('roster').scrollTop=0};
 $('q').oninput=()=>{grid();$('roster').scrollTop=0};
 $('choices').onclick=e=>{let t=e.target.closest('[data-role]');if(t){role=t.dataset.role;$('q').value='';quick=false;chips();grid();$('roster').scrollTop=0}};
 $('roster').onclick=e=>{
@@ -238,6 +238,16 @@ $('findTool').onkeydown=e=>{
  if(e.key==='Enter'&&!e.isComposing)document.querySelector('#directory button:not([hidden])')?.click()
 };
 $('goDraft').onclick=()=>window.scrollTo({top:0});
+$('locate').onclick=()=>{
+ $('q').focus({preventScroll:true});
+ $('q').scrollIntoView({block:'start'})
+};
+if(typeof IntersectionObserver!=='undefined'){
+ const observeSearch=new IntersectionObserver(([entry])=>{
+  $('action').classList.toggle('deep',entry.boundingClientRect.bottom<=56)
+ },{rootMargin:'-56px 0px 0px 0px'});
+ observeSearch.observe($('q'))
+}
 for(const el of [drawer,modal]){
  el.addEventListener('close',()=>{if(!modal.open&&!drawer.open)navState('goDraft')});
  el.addEventListener('click',e=>{
@@ -742,7 +752,7 @@ const trioKey=names=>names.map(key).sort().join('/');
 const matchTrio=names=>detail()?.trios.find(([team])=>trioKey(team)===trioKey(names));
 const canWeight=()=>weight&&fresh('ranked')&&records().length&&['Blend','All Ranked'].includes(state.rank)&&!samples().size;
 function statusDot(){
- const good=!!secondary()&&Date.now()-Date.parse(optionsCatalog().checked)<86400000&&!offline&&['ranked','bans','news','details'].every(k=>fresh(k)&&feed[k]?.checked===feed.attempt)&&!!feed.details&&Object.keys(mapRows()).every(n=>feed.details.value[n]?.vs.length&&feed.details.value[n]?.trios.length)&&['maps','brawlers'].every(k=>Date.now()-read('bc3'+k,0)<86400000);
+ const good=!!secondary()&&secondary()!==ninjaSeed&&fresh('ninja')&&Date.now()-Date.parse(optionsCatalog().checked)<86400000&&!offline&&['ranked','bans','news','details'].every(k=>fresh(k)&&feed[k]?.checked===feed.attempt)&&!!feed.details&&Object.keys(mapRows()).every(n=>feed.details.value[n]?.vs.length&&feed.details.value[n]?.trios.length)&&['maps','brawlers'].every(k=>Date.now()-read('bc3'+k,0)<86400000);
  $('health').dataset.ok=good?'yes':'no';
  seasonStatus()
 }
@@ -759,9 +769,9 @@ $('health').onclick=()=>{
  const show=(k,n)=>line(n,(fresh(k)?feed[k]?.checked===feed.attempt?'Checked':'Cached':feed[k]?'Old':'Missing')+' · '+dateLabel(feed[k]?.checked));
  const ds=Object.values(feed.details?.value||{});
  lab('Data status',box(($('health').dataset.ok==='yes'?'Recent checks':'Partial coverage')+' · '+(offline?'Feed unreachable':'Last run '+dateLabel(feed.attempt)))+
- line('Ninja · Ranked update',secondary()?secondary().checked.slice(0,10):'Unavailable or expired')+show('ranked','Ranked · '+Object.keys(mapRows()).length+' maps')+show('details','Matchups & trios')+show('bans','Mythic+ bans')+show('news','Official posts')+line('Ability catalog',dateLabel(optionsCatalog().checked))+
+ line('Brawl Time Ninja',secondary()?(secondary()===ninjaSeed?'Bundled · ':'Updated · ')+secondary().checked.slice(0,10):'Unavailable or expired')+show('ranked','Ranked · '+Object.keys(mapRows()).length+' maps')+show('details','Matchups & trios')+show('bans','Mythic+ bans')+show('news','Official posts')+line('Ability catalog',dateLabel(optionsCatalog().checked))+
  ['maps','brawlers'].map(k=>line('Catalog · '+k,dateLabel(read('bc3'+k,0)))).join('')+
- '<p>'+ds.reduce((n,d)=>n+d.vs.length,0)+' matchup results · '+ds.reduce((n,d)=>n+d.trios.length,0)+' trio records. Season '+html(feed.ranked?.value.season||'unknown')+'. Source sample age at check · '+html(feed.ranked?.value.age||'unknown')+'. '+Object.values(feed.details?.value||{}).reduce((n,d)=>n+Object.keys(d.ranks||{}).length,0)+' high-rank lists. Rank rules need manual review.</p><p>GitHub checks every 6 hours. Green means all feeds checked within 24 hours. This measures retrieval time only. Sources can lag. Older results stop affecting Coach.</p><button class="outline" id="again">Reload feeds</button><p>'+link('https://brawlzone.net/about','BrawlZone methodology')+' · '+link('https://brawlify.com','Brawlify')+' · '+link('https://supercell.com/brawlstars/en/blog/','Supercell')+'</p>');
+ '<p>'+ds.reduce((n,d)=>n+d.vs.length,0)+' matchup results · '+ds.reduce((n,d)=>n+d.trios.length,0)+' trio records. Season '+html(feed.ranked?.value.season||'unknown')+'. Source sample age at check · '+html(feed.ranked?.value.age||'unknown')+'. '+Object.values(feed.details?.value||{}).reduce((n,d)=>n+Object.keys(d.ranks||{}).length,0)+' high-rank lists. Rank rules need manual review.</p><p>GitHub checks every 6 hours. The header shows the last Ranked check when all checks are recent. A missing or bundled source shows partial coverage. Coach uses BrawlZone for up to 24 hours and Ninja for up to 72 hours. Samples can lag.</p><button class="outline" id="again">Reload feeds</button><p>'+link('https://brawlzone.net/about','BrawlZone methodology')+' · '+link(ninjaLink,'Brawl Time Ninja')+' · '+link('https://brawlify.com','Brawlify')+' · '+link('https://supercell.com/brawlstars/en/blog/','Supercell')+'</p>');
  $('again').onclick=async()=>{$('again').textContent='Checking…';await Promise.all([refreshFeed(),sync('brawlers'),sync('maps')]);if(modal.open&&$('title').textContent==='Data status')$('health').onclick()}
 };
 function teamRating(group){
