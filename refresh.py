@@ -29,7 +29,7 @@ def save(k,v):
  print(k,'ok')
 try:
  p=Page('https://brawlzone.net/ranked')
- print(p.text[:380])
+ if not re.search(r"Sampled (?:just now|an? (?:hour|minute)|(?:[1-9]|1[0-9]|2[0-3]) (?:minute|hour)s?)",p.text,re.I):raise ValueError("Ranked sample age unverified")
  season=int(re.search(r'season\s+(\d+)',p.text,re.I)[1])
  data={}
  for href,name in p.links:
@@ -47,13 +47,13 @@ try:
    u='https://brawlzone.net'+href
    page=Page(u)
    t=page.text
-   if not details:print(u,t[:700],t[t.find('Best Ranked trios'):][:950])
+
    picks=[]
    for _,s in page.links:
     m=re.match(r"^\d+\s+(.{1,32}?)\s+([\d,]+) decided battles\s*·\s*([\d.]+)\s*%\s*raw\s*([\d.]+)",s)
     if m:picks.append([m[1],int(m[2].replace(',','')),float(m[4]),float(m[3])])
    trios=[]
-   for a,n,players,w in re.findall(r"\b[1-5]\s+([\w.' &-]+ · [\w.' &-]+ · [\w.' &-]+)\s+([\d,]+) games · ([\d,]+) players\s*([\d.]+)",t):
+   for a,n,players,w in re.findall(r"(?<![\d.])[1-5]\s+([\w.' &-]+ · [\w.' &-]+ · [\w.' &-]+)\s+([\d,]+) games · ([\d,]+) players\s*([\d.]+)",t):
     trios.append([a.strip().split(' · '),int(n.replace(',','')),float(w)])
    vs=[]
    section=t.partition('than usual.')[2].partition('Only matchups')[0]
@@ -66,7 +66,7 @@ try:
     details[name]=dict(url=u,trios=trios,vs=vs)
   except Exception as e:print(name,e)
  print('Detailed maps',len(details))
- if details:save('details',details)
+ if len(data)>=12 and details:save('details',details)
  if len(data)>=12:save('ranked',{'season':season,'maps':data})
  else:print('Incomplete map sample',len(data))
 except Exception as e:print('Ranked unavailable',e)
@@ -91,3 +91,17 @@ try:
 except Exception as e:print('News unavailable',e)
 out['attempt']=now
 path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
+try:
+ with urlopen('https://api.brawlapi.com/v1/brawlers',timeout=15) as r:
+  items=json.load(r)['list']
+  gear={str(b['id']):[[[i['name'],i.get('description','')[:320]] for i in b[k]] for k in ('gadgets','starPowers')] for b in items if b.get('gadgets') and b.get('starPowers')}
+  if len(gear)>80:save('gear',gear)
+except Exception as e:print('Build catalog unavailable',e)
+path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
+# Public API compatibility check, schema only
+for suffix in ('','/battlelog'):
+ try:
+  with urlopen(Request('https://api.brawltools.net/players/2CLYVQ0QCR'+suffix,headers={'Origin':'https://kaydencodesss.github.io'}),timeout=8) as r:
+   j=json.load(r)
+   print('Schema',suffix,r.headers.get('Access-Control-Allow-Origin'),list(j.keys())[:45] if isinstance(j,dict) else type(j),list(j['items'][0]) if isinstance(j,dict) and j.get('items') else '')
+ except Exception as e:print('Schema check',e)
