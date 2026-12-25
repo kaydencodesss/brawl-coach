@@ -54,6 +54,14 @@ try:
    for _,s in page.links:
     m=re.match(r"^\d+\s+(.{1,32}?)\s+([\d,]+) decided battles\s*·\s*([\d.]+)\s*%\s*raw\s*([\d.]+)",s)
     if m:picks.append([m[1],int(m[2].replace(',','')),float(m[4]),float(m[3])])
+   ranks={}
+   band=t.partition('Best picks by rank')[2].partition('Best Ranked trios')[0]
+   for start,end in [('Mythic','Legendary'),('Legendary','Masters to Pro'),('Masters to Pro',None)]:
+    region=band.partition(start)[2]
+    if end:region=region.partition(end)[0]
+    top=re.findall(r"(?:^|\s)[1-5]\s+([\w.' &-]{1,32}?)\s+([\d.]+)\s*%",region)
+    if len(top)==5 and all(0<float(w)<=100 for _,w in top):
+     ranks[start]=[[b.strip(),float(w)] for b,w in top]
    trios=[]
    for a,n,players,w in re.findall(r"(?<![\d.])[1-5]\s+([\w.' &-]+ · [\w.' &-]+ · [\w.' &-]+)\s+([\d,]+) games · ([\d,]+) players\s*([\d.]+)",t):
     trios.append([a.strip().split(' · '),int(n.replace(',','')),float(w)])
@@ -65,9 +73,9 @@ try:
     vs.append(pair+[int(n.replace(',','')),d.replace(' ','')])
    if len(picks)>=3:
     data[name]=picks
-    details[name]=dict(url=u,trios=trios,vs=vs)
+    details[name]=dict(url=u,trios=trios,vs=vs,ranks=ranks)
   except Exception as e:print(name,e)
- print('Detailed maps',len(details))
+ print('Detailed maps',len(details),'Rank bands',sum(len(d['ranks']) for d in details.values()))
  if len(data)>=12 and details:save('details',details)
  if len(data)>=12:save('ranked',{'age':age[1] if age else '', 'season':season,'maps':data})
  else:print('Incomplete map sample',len(data))
