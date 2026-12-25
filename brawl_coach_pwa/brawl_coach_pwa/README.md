@@ -40,3 +40,5 @@ Run `node verify.cjs` at repository root. It exercises both draft orders and par
 Player sync queries BrawlTools from the device. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
 
 The wordmark uses outlined Barlow Condensed. The separate 512px star emblem and the QR linking to the unchanged Pages address are in this folder.
+
+If the browser cannot reach the provider, use Player → Import a profile or battle log. Paste the English BrawlTools profile section including the matching tag, trophies and best, or paste player or battle JSON. The import is a local snapshot. It cannot independently authenticate pasted values. The app checks participant tags before merging imported results.

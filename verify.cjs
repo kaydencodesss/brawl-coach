@@ -54,6 +54,9 @@ for(const m of rotation()){
  }
 }
 assert(signals>0);console.log('Rank lists tested',signals);
+assert.equal(copiedStats('#PYY Trophies 12,345 best 23,456 3v3 victories 150 Battle record 28 days 50%Win rate 2 wins 2 losses','PYY')['28-day wins'],2);
+assert.throws(()=>copiedStats('#PYY Trophies 1 best 4','PQQ'));
+assert.throws(()=>importPlayer('PYY',JSON.stringify({items:[{battleTime:'a',battle:{result:'defeat'}}]})));
 assert.equal(cleanTag(' #p y o j '),'PY0J');
 assert.throws(()=>profileData({tag:'#PJQ',trophies:5},'PYY'));
 assert.equal(profileData({data:{player:{tag:'#PYY',trophies:0}}},'PYY').trophies,0);
