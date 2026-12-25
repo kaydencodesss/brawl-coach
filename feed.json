@@ -1,0 +1,469 @@
+{
+ "ranked": {
+  "checked": "2026-12-25T03:23:10.629751+00:00",
+  "value": {
+   "season": 52,
+   "maps": {
+    "Double Swoosh": [
+     [
+      "bolt",
+      4031,
+      58.0
+     ],
+     [
+      "vs usual 2 rosa",
+      7509,
+      55.0
+     ],
+     [
+      "bo",
+      33781,
+      54.8
+     ]
+    ],
+    "Gem Fort": [
+     [
+      "bolt",
+      3349,
+      57.9
+     ],
+     [
+      "vs usual 2 mr. p",
+      9977,
+      54.9
+     ],
+     [
+      "vs usual 3 bo",
+      30907,
+      54.4
+     ]
+    ],
+    "Hard Rock Mine": [
+     [
+      "bolt",
+      2185,
+      55.4
+     ],
+     [
+      "bea",
+      1942,
+      54.8
+     ],
+     [
+      "mr. p",
+      12862,
+      54.6
+     ]
+    ],
+    "Undermine": [
+     [
+      "bolt",
+      2827,
+      57.0
+     ],
+     [
+      "vs usual 2 bea",
+      2039,
+      56.4
+     ],
+     [
+      "vs usual 3 ollie",
+      646,
+      54.8
+     ]
+    ],
+    "Bridge Too Far": [
+     [
+      "nori",
+      31652,
+      57.3
+     ],
+     [
+      "8-bit",
+      47347,
+      57.2
+     ],
+     [
+      "vs usual 3 colt",
+      78876,
+      55.1
+     ]
+    ],
+    "Hot Potato": [
+     [
+      "bibi",
+      12959,
+      58.2
+     ],
+     [
+      "melodie",
+      40699,
+      57.0
+     ],
+     [
+      "vs usual 3 nita",
+      17822,
+      56.5
+     ]
+    ],
+    "Kaboom Canyon": [
+     [
+      "nori",
+      33053,
+      57.6
+     ],
+     [
+      "melodie",
+      39885,
+      56.9
+     ],
+     [
+      "vs usual 3 bea",
+      2661,
+      56.3
+     ]
+    ],
+    "Safe Zone": [
+     [
+      "bea",
+      2230,
+      58.0
+     ],
+     [
+      "chuck",
+      20461,
+      57.2
+     ],
+     [
+      "vs usual 3 melodie",
+      37100,
+      56.8
+     ]
+    ],
+    "Dry Season": [
+     [
+      "mr. p",
+      27932,
+      56.9
+     ],
+     [
+      "vs usual 2 bolt",
+      3465,
+      56.5
+     ],
+     [
+      "vince",
+      26427,
+      55.2
+     ]
+    ],
+    "Hideout": [
+     [
+      "bolt",
+      5299,
+      55.8
+     ],
+     [
+      "vs usual 2 mr. p",
+      21092,
+      55.3
+     ],
+     [
+      "vince",
+      23273,
+      54.3
+     ]
+    ],
+    "Layer Cake": [
+     [
+      "mr. p",
+      26964,
+      56.9
+     ],
+     [
+      "vs usual 2 bolt",
+      1954,
+      55.5
+     ],
+     [
+      "charlie",
+      987,
+      55.0
+     ]
+    ],
+    "Shooting Star": [
+     [
+      "mr. p",
+      21529,
+      56.4
+     ],
+     [
+      "bolt",
+      5636,
+      55.6
+     ],
+     [
+      "vince",
+      20337,
+      53.0
+     ]
+    ],
+    "Center Stage": [
+     [
+      "jacky",
+      1673,
+      57.2
+     ],
+     [
+      "bea",
+      1506,
+      56.7
+     ],
+     [
+      "rosa",
+      2442,
+      55.9
+     ]
+    ],
+    "Pinball Dreams": [
+     [
+      "trunk",
+      647,
+      56.9
+     ],
+     [
+      "hank",
+      5015,
+      56.6
+     ],
+     [
+      "charlie",
+      799,
+      56.0
+     ]
+    ],
+    "Sneaky Fields": [
+     [
+      "bea",
+      1510,
+      59.9
+     ],
+     [
+      "charlie",
+      744,
+      57.1
+     ],
+     [
+      "rosa",
+      4607,
+      56.4
+     ]
+    ],
+    "Triple Dribble": [
+     [
+      "thunder frogs",
+      14257,
+      58.8
+     ],
+     [
+      "bea",
+      1149,
+      58.3
+     ],
+     [
+      "hank",
+      9070,
+      55.4
+     ]
+    ],
+    "Dueling Beetles": [
+     [
+      "chuck",
+      15385,
+      59.1
+     ],
+     [
+      "hank",
+      5085,
+      58.3
+     ],
+     [
+      "bea",
+      1775,
+      57.4
+     ]
+    ],
+    "Open Business": [
+     [
+      "hank",
+      6447,
+      61.0
+     ],
+     [
+      "chuck",
+      14456,
+      59.7
+     ],
+     [
+      "bea",
+      2070,
+      58.0
+     ]
+    ],
+    "Parallel Plays": [
+     [
+      "chuck",
+      14713,
+      59.0
+     ],
+     [
+      "juju",
+      35319,
+      57.0
+     ],
+     [
+      "hank",
+      16438,
+      56.4
+     ]
+    ],
+    "Ring of Fire": [
+     [
+      "chuck",
+      14774,
+      60.3
+     ],
+     [
+      "vs usual 2 hank",
+      902,
+      58.4
+     ],
+     [
+      "bo",
+      45834,
+      58.1
+     ]
+    ],
+    "Belle's Rock": [
+     [
+      "thunder frogs",
+      17226,
+      56.8
+     ],
+     [
+      "trunk",
+      177,
+      56.7
+     ],
+     [
+      "mr. p",
+      27620,
+      54.9
+     ]
+    ],
+    "Flaring Phoenix": [
+     [
+      "edgar",
+      30845,
+      57.0
+     ],
+     [
+      "trunk",
+      282,
+      56.8
+     ],
+     [
+      "thunder frogs",
+      16365,
+      54.8
+     ]
+    ],
+    "New Horizons": [
+     [
+      "thunder frogs",
+      14304,
+      55.1
+     ],
+     [
+      "vs usual 2 pearl",
+      16259,
+      54.7
+     ],
+     [
+      "edgar",
+      25978,
+      54.2
+     ]
+    ],
+    "Out in the Open": [
+     [
+      "brock",
+      60691,
+      55.6
+     ],
+     [
+      "mr. p",
+      26559,
+      55.6
+     ],
+     [
+      "pearl",
+      34249,
+      55.3
+     ]
+    ]
+   }
+  }
+ },
+ "bans": {
+  "checked": "2026-12-25T03:23:10.629751+00:00",
+  "value": {
+   "thunder-frogs": 67.0,
+   "edgar": 50.0,
+   "vince": 35.0,
+   "nori": 21.0,
+   "lou": 20.0,
+   "surge": 20.0,
+   "mandy": 17.0,
+   "brock": 17.0,
+   "rico": 16.0,
+   "mr-p": 15.0,
+   "amber": 15.0,
+   "melodie": 14.0,
+   "chuck": 10.0,
+   "griff": 8.0,
+   "bo": 8.0,
+   "alli": 8.0,
+   "najia": 8.0,
+   "tick": 7.0,
+   "mortis": 7.0,
+   "mico": 7.0,
+   "8-bit": 7.0,
+   "colette": 7.0,
+   "pierce": 6.0,
+   "piper": 6.0,
+   "emz": 6.0,
+   "colt": 6.0,
+   "angelo": 6.0,
+   "chester": 6.0
+  }
+ },
+ "news": {
+  "checked": "2026-12-25T03:23:10.629751+00:00",
+  "value": [
+   [
+    "https://supercell.com/brawlstars/en/blog/game-updates/release-notes-november-2026/",
+    "Game Updates Release Notes November 2026"
+   ],
+   [
+    "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-august-2026/",
+    "Release Notes Release Notes August 2026"
+   ],
+   [
+    "https://supercell.com/brawlstars/en/blog/release-notes/release-notes-june-2026/",
+    "Release Notes Release Notes June 2026"
+   ]
+  ]
+ },
+ "attempt": "2026-12-25T03:23:10.629751+00:00"
+}
