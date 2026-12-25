@@ -226,7 +226,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. No live win-rate feed is connected.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V2.0 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. No live win-rate feed is connected.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V2.1 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  $('art').onclick=()=>{images=!images;save('bc_art',images);draw();closePanel()};
  $('import').onclick=()=>$('file').click();
@@ -246,45 +246,232 @@ $('file').onchange=async e=>{
  localStorage.setItem('brawlcoach_stats_v1',JSON.stringify(parsed));stats=parsed;closePanel();draw();notify('Imported '+stats.length+' rows')
  }catch(err){alert(err.message)}
 };
-let scanId=0,photoURL;
-modal.addEventListener('close',()=>{scanId++;if(photoURL){URL.revokeObjectURL(photoURL);photoURL=null}});
-function recognize(text){
- const clean=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- let plain=' '+clean(text)+' ';
- const has=s=>plain.includes(' '+clean(s)+' ');
- const match=[...Object.entries(modes).flatMap(([mode,names])=>names.map(name=>({mode,name}))),...maps].filter(m=>has(m.name)).sort((a,b)=>b.name.length-a.name.length)[0];
- if(match)plain=plain.replaceAll(' '+clean(match.name)+' ',' ');
- const candidates=roster.filter(b=>has(b.name)&&!state.slots.includes(b.id));
- return {candidates,match}
+// Derive layout from the blue and red side panels. Read only header text.
+function inspectFrame(img){
+ const {width:w,height:h,data:d}=img;
+ if(w<560||h<300)return {error:'Too small to scan. Choose the original landscape screenshot, at least 560 × 300 pixels.'};
+ if(w<h)return {error:'Choose a landscape screenshot showing the top banner and the left side.'};
+ const blue=(r,g,b)=>b>112&&b>r*1.6&&b>g*1.25;
+ const red=(r,g,b)=>r>75&&r>g*2&&r>b*1.7;
+ const gold=(r,g,b)=>r>175&&g>100&&b<135&&r-b>80;
+ const white=(r,g,b)=>Math.min(r,g,b)>161;
+ function count(x0,x1,y,test){
+ let n=0;for(let x=Math.floor(x0);x<x1;x++){const i=(y*w+x)*4;if(test(d[i],d[i+1],d[i+2]))n++}return n
+ }
+ function edge(y0,y1,test,minimum){
+ let n=0;
+ for(let y=y0;y<y1;y++){
+ if(count(.05*w,.29*w,y,test)>w*minimum){if(++n===5)return y-4}
+ else n=0
+ }
+ return -1
+ }
+ const top=edge(0,h*.25,blue,.105),bottom=edge(Math.floor(h*.29),h-5,red,.085);
+ if(top<10||bottom<0||bottom-top<h*.23)return {error:'Could not locate both teams. Include the blue and red panels, map and timer.'};
+ const row=(bottom-top)/3;
+ const edges=[];
+ for(let y=Math.round(top+.21*row);y<top+.84*row;y++){
+ for(let x=Math.floor(w*.21);x<.56*w;x++){
+ if(count(x,x+Math.floor(w*.025),y,blue)===0){edges.push(x);break}
+ }
+ }
+ edges.sort((a,b)=>a-b);
+ const right=edges[Math.floor(edges.length*.85)];
+ if(!right||right<w*.25)return {error:'Could not locate the team panel. Try a full screenshot.'};
+ let yellow=0,letters=0;
+ for(let y=0;y<top-4;y++){
+ yellow+=count(.006*w,.48*right,y,gold);
+ letters+=count(.006*w,.48*right,y,white);
+ }
+ const phase=yellow>row*row*.025?'Ban':letters>row*row*.025?'Pick':'Unknown';
+ const boxes=[];
+ function lines(x1,x2,y1,y2,test,name){
+ x1=Math.round(x1);x2=Math.min(w,Math.round(x2));
+ let start=-1;
+ for(let y=Math.max(0,Math.round(y1));y<=y2;y++){
+ const inLine=y+1<=y2&&count(x1,x2,y,test)>Math.max(1,row*.018);
+ if(inLine&&start<0)start=y;
+ if(!inLine&&start>=0){
+ if(y-start>=row*.062){
+ let left=x2,end=x1;
+ for(let j=start;j<y;j++)for(let x=x1;x<x2;x++)if(count(x,x+1,j,test)){left=Math.min(left,x);end=Math.max(end,x+1)}
+ if(end-left>row*.29)boxes.push({name,x:left,y:start,w:end-left,h:y-start})
+ }
+ start=-1
+ }
+ }
+ }
+ lines(right+.70*row,right+2.48*row,0,top*.93,white,'banner');
+ lines(0,right*.75,0,Math.min(top*.95,row*.49),(...rgb)=>white(...rgb)||gold(...rgb),'phase');
+ return {top,bottom,right,row,phase,boxes}
 }
+function maskLine(img,box,threshold=135){
+ const {width:w,data:d}=img;
+ box={...box,x:box.x-1,y:box.y-1,w:box.w+2,h:box.h+2};
+ const zoom=Math.max(1,Math.round(44/box.h)),pad=16;
+ const width=box.w*zoom+pad*2,height=box.h*zoom+pad*2;
+ const pixels=new Uint8ClampedArray(width*height).fill(255);
+ for(let y=0;y<box.h;y++)for(let x=0;x<box.w;x++){
+ if(box.y+y<0||box.x+x<0||box.x+x>=img.width)continue;
+ const i=((box.y+y)*w+x+box.x)*4;
+ const ink=Math.min(d[i],d[i+1],d[i+2])>threshold||(box.name==='phase'&&d[i]>175&&d[i+1]>100&&d[i+2]<135);
+ if(ink)for(let j=0;j<zoom;j++){
+ const a=(y*zoom+pad+j)*width+pad+x*zoom;pixels.fill(0,a,a+zoom)
+ }
+ }
+ return {width,height,pixels}
+}
+// Read a NEXT badge only during a ban. Do not infer order from the player's name or a swap request.
+function firstMarker(img,f){
+ if(f.phase!=='Ban')return null;
+ const {width:w,data:d}=img;
+ const area=(x0,y0,x1,y1,pred)=>{
+ let hits=0,n=0;
+ for(let y=Math.max(0,Math.round(y0));y<y1&&y<img.height;y++)
+ for(let x=Math.max(0,Math.round(x0));x<x1&&x<w;x++){
+ const i=4*(w*y+x);if(pred(d[i],d[i+1],d[i+2]))hits++;n++
+ }
+ return hits/Math.max(1,n)
+ };
+ const a=f.row;
+ const whitePanel=area(.35*a,f.top,1.16*a,f.top+.24*a,(r,g,b)=>r>214&&g>214&&b>214);
+ const darkLetters=area(.35*a,f.top,1.16*a,f.top+.24*a,(r,g,b)=>r<55&&g<55&&b<55);
+ const redLetters=area(.38*a,f.bottom+.14*a,1.04*a,f.bottom+.4*a,(r,g,b)=>r>185&&r>g*1.95&&g<115&&b<100);
+ if(whitePanel>.32&&darkLetters>.09&&redLetters<.055)return true;
+ if(redLetters>.09&&whitePanel<.2)return false;
+ return null
+}
+function distance(a,b){
+ let last=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+ const next=[i];
+ for(let j=1;j<=b.length;j++)next[j]=Math.min(last[j]+1,next[j-1]+1,last[j-1]+(a[i-1]===b[j-1]?0:1));
+ last=next
+ }
+ return last[b.length]
+}
+function interpret(frame,text){
+ const names=frame.boxes.map((box,i)=>box.name==='banner'?key(text[i]):'').filter(x=>x.length>=3&&x.length<=48);
+ const label=frame.boxes.map((b,i)=>b.name==='phase'?key(text[i]):'').join('');
+ const phase=label.includes('pick')?'Pick':label.includes('ban')?'Ban':frame.phase;
+ const mode=Object.keys(modes).find(m=>m!=='Other'&&names.some(t=>distance(t,key(m))<=(t.length>=6?1:0)));
+ const pool=new Map();
+ for(const m of [...Object.entries(modes).flatMap(([mode,names])=>names.map(name=>({mode,name}))),...maps]){
+ if(!mode||m.mode===mode)pool.set(m.mode+'|'+key(m.name),m)
+ }
+ const candidates=[];
+ for(const t of names){
+ if(mode&&distance(t,key(mode))<=1)continue;
+ for(const m of pool.values()){
+ const k=key(m.name);
+ if(Math.abs(t.length-k.length)>2)continue;
+ const diff=distance(t,k);
+ if(diff<=(k.length>=9?2:k.length>=5?1:0))candidates.push({...m,diff})
+ }
+ }
+ candidates.sort((a,b)=>a.diff-b.diff);
+ const hit=candidates.length&&candidates[0].diff!==candidates[1]?.diff?candidates[0]:null;
+ return {phase,mode:mode||hit?.mode||'',map:hit?.name||'',approx:!!hit?.diff,inferred:!mode&&!!hit}
+}
+function lineCanvas(mask){
+ const canvas=document.createElement('canvas');
+ canvas.width=mask.width;canvas.height=mask.height;
+ const ctx=canvas.getContext('2d'),out=ctx.createImageData(canvas.width,canvas.height);
+ for(let i=0;i<mask.pixels.length;i++){out.data.fill(mask.pixels[i],i*4,i*4+3);out.data[i*4+3]=255}
+ ctx.putImageData(out,0,0);return canvas
+}
+let readerLoad,scanId=0,photoURL,worker;
+function loadReader(){
+ if(window.Tesseract)return Promise.resolve();
+ return readerLoad??=new Promise((resolve,reject)=>{
+ const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+ s.onload=resolve;s.onerror=()=>{readerLoad=null;reject(Error('Reader offline'))};document.head.append(s)
+ })
+}
+function stopReader(){
+ if(worker){worker.terminate().catch(()=>{});worker=null}
+}
+modal.addEventListener('close',()=>{scanId++;stopReader();if(photoURL){URL.revokeObjectURL(photoURL);photoURL=null}});
 $('scan').onclick=()=>$('photo').click();
+function scanReview(frame,result,offline){
+ const populated=state.slots.some(Boolean);
+ const mode=result.mode||state.mode;
+ const changeMap=result.map&&key(result.map)!==key(state.map);
+ const labels=['Keep current order','Your team first','Opponents first'];
+ const order=frame.first==null?labels[0]:labels[frame.first?1:2];
+ const note=[offline?'Reader unavailable. Enter the map below.':!result.map?'Map unclear. Enter its name.':result.approx?'Check the suggested spelling.':'Check the map and turn.',result.inferred?'Mode inferred from map.':'',frame.first!=null?'Check the first pick against NEXT.':''].filter(Boolean).join(' ');
+ $('progress').textContent=note;
+ $('review').innerHTML='<div class="readTags"><span>'+html(result.phase==='Unknown'?'Check phase':result.phase+' phase')+'</span><span>'+html(result.mode||'Check mode')+'</span></div>'+
+ '<label>Map<input id="scMap" list="scOptions" autocomplete="off" placeholder="Enter map name" maxlength="44" value="'+html(result.map||'')+'"></label><datalist id="scOptions"></datalist>'+
+ select('scMode','Mode'+(!result.mode?' · check current setting':''),Object.keys(modes),mode)+
+ '<div class="scanPairs">'+select('scPhase','Phase',['Ban','Pick','Keep current'],result.phase==='Unknown'?'Keep current':result.phase)+select('scOrder','First pick',labels,order)+'</div>'+
+ (populated?select('scState','Board',['Keep my picks and bans','Start a new draft'],'Keep my picks and bans'):'')+
+ '<p id="scWarn"></p><button class="primary" id="scUse">Apply to board</button><button class="outline" id="scCoach">Apply &amp; show suggestions</button>'+
+ '<p>Tap portraits on the board to record picks and bans. Scan reads the header and checks the NEXT badge. It ignores the player names and the selection grid.</p>';
+ const options=()=>{const mode=$('scMode').value;const names=new Set([...modes[mode],...maps.filter(m=>m.mode===mode).map(m=>m.name)]);$('scOptions').innerHTML=[...names].map(n=>'<option value="'+html(n)+'"></option>').join('')};
+ options();$('scMode').onchange=()=>{options();if($('scMap').value===result.map&&$('scMode').value!==result.mode)$('scMap').value=''};
+ if(populated&&changeMap)$('scWarn').textContent='Different map detected. Choose Start a new draft if this is a new match.';
+ function apply(show){
+ const map=$('scMap').value.trim(),mode=$('scMode').value,phase=$('scPhase').value;
+ if(!key(map)){$('scWarn').textContent='Enter the map before applying.';$('scMap').focus();return}
+ const fresh=populated&&$('scState').value==='Start a new draft',order=$('scOrder').value;
+ change(()=>{
+ state.mode=mode;state.map=map;
+ if(fresh){state.slots.fill(null);state.target=0}
+ if(order!==labels[0])state.first=order===labels[1];
+ if(phase==='Pick')state.target=nextPick();
+ else if(phase==='Ban'){
+ const n=state.slots.slice(0,6).indexOf(null);state.target=n<0?nextPick():n
+ }else if(state.target>=6&&!state.slots[state.target])state.target=nextPick()
+ });
+ modal.addEventListener('close',()=>{if(show)$('coach').click();else notify('Applied · '+label(state.target))},{once:true});
+ closePanel()
+ }
+ $('scUse').onclick=()=>apply(false);$('scCoach').onclick=()=>apply(true)
+}
 $('photo').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
- const token=++scanId;photoURL=URL.createObjectURL(f);
- panel('Review screenshot','<img class="review" alt="Selected screenshot" src="'+photoURL+'"><p id="progress">Loading the text reader…</p><div id="review"></div><p>Reads visible English names only. Verify each result before assigning it. Images stay on this device.</p>');
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ const token=++scanId;photoURL=URL.createObjectURL(file);
+ panel('Check your draft','<img id="scPhoto" class="review" alt="Screenshot to review" src="'+photoURL+'"><p id="progress" role="status">Finding the teams…</p><div id="review"></div>');
+ const alive=()=>token===scanId&&modal.open;
+ let frame,watch;
  try{
- if(!window.Tesseract)await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});
- if(token!==scanId)return;
- const res=await window.Tesseract.recognize(f,'eng',{logger:m=>{if(token===scanId&&m.status==='recognizing text')$('progress').textContent='Reading text · '+Math.round(m.progress*100)+'%'}});
- if(token!==scanId)return;
- const {candidates,match}=recognize(res.data.text);
- $('progress').textContent=candidates.length?'Tap where each name belongs.':'No new names detected. Use the brawler grid for portrait-only drafts.';
- if(match){
- const btn=document.createElement('button');btn.className='outline';btn.textContent='Use '+match.name+' · '+match.mode;
- btn.onclick=()=>{change(()=>{state.map=match.name;state.mode=match.mode});btn.remove()};$('review').append(btn)
+ const pic=$('scPhoto');await pic.decode();if(!alive())return;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const scale=Math.min(1,1900/Math.max(pic.naturalWidth,pic.naturalHeight));
+ canvas.width=Math.round(pic.naturalWidth*scale);canvas.height=Math.round(pic.naturalHeight*scale);
+ ctx.drawImage(pic,0,0,canvas.width,canvas.height);
+ const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+ frame=inspectFrame(img);
+ if(frame.error){$('progress').textContent=frame.error;$('review').innerHTML='<button class="primary" id="retry">Choose another screenshot</button>';$('retry').onclick=()=>{closePanel();setTimeout(()=>$('photo').click(),100)};return}
+ frame.first=firstMarker(img,frame);
+ const manual=()=>{if(!alive())return;scanId++;stopReader();scanReview(frame,interpret(frame,[]),true)};
+ $('review').innerHTML='<button class="outline" id="scSkip">Enter map manually</button>';
+ $('scSkip').onclick=manual;
+ watch=setTimeout(manual,24000);
+ $('progress').textContent=(frame.phase==='Unknown'?'Teams located':frame.phase+' phase detected')+' · Loading English reader…';
+ await loadReader();if(!alive())return;
+ const reader=await window.Tesseract.createWorker('eng');
+ if(!alive()){await reader.terminate();return}
+ worker=reader;
+ await reader.setParameters({tessedit_pageseg_mode:'7'});
+ const text=[];
+ for(const box of frame.boxes){
+ if(!alive())return;
+ $('progress').textContent='Reading the header · '+(text.length+1)+' / '+frame.boxes.length;
+ const output=await reader.recognize(lineCanvas(maskLine(img,box)));
+ text.push(output.data.text.trim())
  }
- for(const b of candidates){
- const row=document.createElement('div');row.className='reviewRow';row.innerHTML='<b>'+html(b.name)+'</b>';
- for(const [title,start,n] of [['Ban',0,6],['Us',6,3],['Them',9,3]]){
- const btn=document.createElement('button');btn.className='pill';btn.textContent=title;
- btn.onclick=()=>{const i=state.slots.findIndex((id,i)=>i>=start&&i<start+n&&!id);
- if(i<0){$('progress').textContent='No space left for '+title+'.';return}assign(b.id,i);row.remove();$('progress').textContent=b.name+' added to '+label(i)};
- row.append(btn)
+ if(alive()){stopReader();scanReview(frame,interpret(frame,text),false)}
+ }catch{
+ if(alive()){
+ stopReader();
+ if(frame&&!frame.error)scanReview(frame,interpret(frame,[]),true);
+ else $('progress').textContent='Could not read the image. Try a full PNG or JPEG screenshot.'
  }
- $('review').append(row)
- }
- }catch{if(token===scanId)$('progress').textContent='Could not read the image. Check your connection or select brawlers manually.'}
+ }finally{clearTimeout(watch)}
 };
+
 async function sync(kind){
  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),12000);
  try{

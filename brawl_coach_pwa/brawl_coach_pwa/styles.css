@@ -99,3 +99,11 @@ dialog{position:fixed;inset:auto 0 0 0;width:100%;max-width:100%;margin:auto;bor
 #bans .slot{max-height:none}.slot.filled b.long{font-size:9px}
 }
 @media(max-width:350px){#arena{gap:6px;padding:0 9px}#arena strong{font-size:25px}.pill{padding:0 9px}#target{font-size:16px}.square{width:36px}.primary{font-size:13px;padding:0 9px}}
+
+.readTags{display:flex;gap:7px;margin:5px 0 16px}.readTags span{color:#e5d8ff;padding:6px 12px;font-weight:700;background:#352354;border-radius:18px}
+.scanPairs{display:grid;grid-template-columns:1fr 1.45fr;gap:9px}
+#scWarn{font-size:13px;color:#f0d3ff}#scWarn:empty{display:none}
+#scPhoto{max-height:21vh;background:#09090d}
+#progress{margin:10px 0 14px}
+#review label{font-size:13px}#review select{padding:10px 6px}
+#review .primary{margin-top:4px}
