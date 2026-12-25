@@ -205,3 +205,13 @@ header,nav.tools,main.wrap,footer{position:relative}
 body.moving .sky:before,body.moving #arena:before{animation:fall 12s linear infinite!important}
 body.moving .sky:after{animation:fall 22s linear infinite!important}
 @keyframes fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,192px,0)}}
+
+.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+.intel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:18px}
+.lab .intel button{font-size:12px;padding:2px}
+.lab .wide{width:100%;margin:6px 0;padding:10px}
+.lab .item.wide{display:flex;gap:10px;align-items:center;text-align:left}
+.item.wide span{flex:1}
+.item.wide small{display:block;margin-top:3px}
+.lab .stat{overflow-wrap:anywhere}
+@media(min-width:820px){.tools{grid-template-columns:repeat(10,1fr)}}

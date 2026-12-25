@@ -52,6 +52,27 @@ for(const rank of ['Overall','Mythic','Legendary','Masters to Pro']){
 tierBoard();assert($('tierRows').innerHTML.includes('S tier'));
 console.log('Creator scenario and season board checks passed');
 state.first=true;state.slots.fill(null);state.target=6;const expected=analysis()[0].b.id;assign(expected);assert.equal(pickHistory()[0].top[0],expected);state.slots[0]=findB('Bo').id;assert.equal(pickHistory().length,0);state.slots.fill(null);state.decisions={};
+const beforePractice=JSON.stringify(state);
+practice(0,'Colt');assert($('body').innerHTML.includes('Same pick'));
+practice(1,'Grom');assert($('body').innerHTML.includes('Different choice'));
+for(const b of roster)counters(b.name,true);
+planner();trends();assert.equal(JSON.stringify(state),beforePractice);
+assert(!validPair(['Bo','bo',100]));
+assert.deepEqual(movements({maps:{X:[['Bo',500,50]]}},{maps:{X:[['Bo',600,52]]}})[0].delta,2);
+feed.ninja={checked:now,value:ninjaSeed.value};
+state.rank='Blend';state.plan=null;
+let open34=replay('Knockout','Flaring Phoenix',[],[],6);
+assert(rated(open34,'Grom').why.some(x=>x.includes('Ninja')));
+assert(rated(open34,'Barley').risks.some(x=>x.includes('Save throwers')));
+state.target=0;state.plan=findB('Grom').id;
+assert(!analysis().some(x=>x.b.name==='Grom'));
+state.plan=null;
+save('bc3tag','PYY');save('player3_PYY',{checked:Date.now(),origin:'Synced',info:{brawlers:[{name:'Colt',power:11}]},manual:Array(12).fill({r:'victory',pick:{id:findB('Colt').id}})});
+save('personal_PYY',true);state.target=6;assert(rated(analysis(),'Colt').why.some(x=>x.includes('Your form')));
+state.target=9;assert(!rated(analysis(),'Colt').why.some(x=>x.includes('Your form')));
+save('personal_PYY',false);save('bc3tag','');save('player3_PYY',{games:[],history:[],manual:[]});
+delete feed.ninja;
+console.log('Practice, counters, plans, trends and opt-in fixtures passed');
 let signals=0, matchups=0, trios=0;
 for(const m of rotation()){
  state.mode=m.mode;state.map=m.name;state.rank='Blend';
