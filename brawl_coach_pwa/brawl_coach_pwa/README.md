@@ -1,4 +1,4 @@
-# Brawl Coach 3.1
+# Brawl Coach 3.2
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -42,3 +42,9 @@ Player sync queries BrawlTools from the device. It requires a matching profile b
 The wordmark uses outlined Barlow Condensed. The separate 512px star emblem and the QR linking to the unchanged Pages address are in this folder.
 
 If the browser cannot reach the provider, use Player → Import a profile or battle log. Paste the English BrawlTools profile section including the matching tag, trophies and best, or paste player or battle JSON. The import is a local snapshot. It cannot independently authenticate pasted values. The app checks participant tags before merging imported results.
+
+## 3.2
+
+Player lookup sends a public tag via a restricted lookup service to BrawlTools. It asks only for a profile and recent battles. No credentials, tag database or server-side match history are used. If the service is unreachable, the client tries BrawlTools directly. The provider can return older matches even after a successful request. Compare the latest battle time with the retrieval time.
+
+Pause falling stars in Settings. The background follows the device reduced-motion preference and pauses behind dialogs.

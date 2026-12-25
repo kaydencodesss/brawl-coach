@@ -36,7 +36,26 @@ assert(names(first).some(n=>reach(findB(n))));
 assert(rated(first,'Edgar').risks.length);
 weight=true;feed=TEST;
 const now=new Date().toISOString();for(const k of ['ranked','bans','details'])feed[k].checked=now;console.log(rotation().length,fresh('ranked'));
-let signals=0;
+let signals=0, matchups=0, trios=0;
+for(const m of rotation()){
+ state.mode=m.mode;state.map=m.name;state.rank='Blend';
+ const rec=detail();
+ if(!rec)continue;
+ for(const [winner,loser] of rec.vs){
+  const options=replay(m.mode,m.name,[],[loser],6);
+  const counter=rated(options,findB(winner).name);
+  assert(counter.why.some(r=>r.startsWith('Favorable vs ')));
+  assert(!options.some(x=>x.b.id===findB(loser).id));matchups++
+ }
+ for(const [team] of rec.trios){
+  const options=replay(m.mode,m.name,team.slice(0,2),[],8);
+  assert(rated(options,findB(team[2]).name).why.some(r=>r.startsWith('Trio ')));
+  trios++
+ }
+}
+console.log('Observed counter and trio evidence checks',matchups,trios);
+assert(matchups&&trios);
+
 for(const m of rotation()){
  replay(m.mode,m.name,[],[],6);
  for(const r of ['Mythic','Legendary','Masters']){
@@ -73,10 +92,12 @@ assert(lookupError(503).includes('temporarily'));
 assert(lookupError(429,'45').includes('45'));retryAt=0;
 (async()=>{
  player();$('tag').value='#PYY';
- fetch=async url=>({ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
+ fetch=async (url,opts)=>({ok:true,json:async()=>opts.body.startsWith('battles:')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
  await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
  fetch=async()=>({ok:false,status:404});$('tag').value='#QQQ';await resolvePlayer();assert.equal(read('bc3tag',''),'PYY');
  assert.equal(storedPlayer('PYY').info.trophies,333);
+ fetch=async(url,opts)=>{if(url===lookupHost+'/lookup')throw Error('offline');return {ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}}};
+ $('tag').value='#PYY';await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
  console.log('Player fixtures passed')
 })();
 `,ctx)

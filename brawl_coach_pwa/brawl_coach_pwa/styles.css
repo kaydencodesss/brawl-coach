@@ -158,9 +158,37 @@ nav.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8p
 /* Galaxy shell. Two small tiled texture layers, no animation loop in JS. */
 :root{--bg:#090710;--panel:#100e19;--purple:#c89bff;--line:#373044;--s:#cbc7d8}
 body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#35186080,transparent 54%),radial-gradient(ellipse at 88% 40%,#44227538,transparent 53%),var(--bg);isolation:isolate}
-body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(1.3px 1.3px at 19px 25px,#fff,transparent),radial-gradient(1px 1px at 117px 56px,#dcc6ff,transparent),radial-gradient(1.6px 1.6px at 44px 102px,#c6a2ff,transparent),radial-gradient(1px 1px at 86px 16px,#fff,transparent);background-size:153px 127px;opacity:.64}
-body:after{background-position:71px -9px;background-size:211px 173px;animation:glint 7s ease-in-out infinite alternate}
-@keyframes glint{from{opacity:.18}to{opacity:.75}}
+/* One full tile of overscan keeps both layers seamless on rotation. */
+body:before,body:after{
+ content:"";position:fixed;inset:-256px 0 0;pointer-events:none;z-index:-1;
+ background-size:271px 256px;
+ background-image:
+ radial-gradient(circle at 16px 34px,#fff 0.7px,#c7acff9c 1.3px,#9861ff40 3px,transparent 7px),
+ radial-gradient(circle at 218px 148px,#fff 0.8px,#d4c6ff99 1.4px,#bd82ff36 3px,transparent 6px),
+ radial-gradient(circle at 139px 95px,#e1d9ff 0.6px,transparent 1.5px),
+ radial-gradient(circle at 61px 185px,#c199ff 0.6px,transparent 1.5px),
+ radial-gradient(circle at 110px 230px,#fff 0.5px,transparent 1.3px),
+ radial-gradient(circle at 201px 24px,#d5adff 0.6px,transparent 1.4px),
+ radial-gradient(circle at 117px 62px,#fff 0.5px,transparent 1.1px),
+ radial-gradient(circle at 49px 134px,#d9d5ff 0.8px,transparent 1.5px),
+ radial-gradient(circle at 258px 201px,#be9eff 0.8px,transparent 1.4px);
+ opacity:.69;animation:stardrift 54s linear infinite;
+}
+body:after{
+ inset:-319px 0 0;background-size:347px 319px;--fall:319px;
+ background-image:
+ radial-gradient(circle at 55px 89px,#fff 1px,#ede4ffb3 1.5px,#bf87ff63 3px,#a558ff24 6px,transparent 10px),
+ radial-gradient(1px 5px at 55px 89px,#fff9,transparent),
+ radial-gradient(5px 1px at 55px 89px,#fff9,transparent),
+ radial-gradient(circle at 198px 270px,#fff 1px,#b49cffbf 1.5px,#9b75ff3b 4px,transparent 8px),
+ radial-gradient(circle at 319px 141px,#eadfff 0.8px,#c79bff52 2px,transparent 5px),
+ radial-gradient(circle at 171px 33px,#fff 0.8px,#ba99ff40 2px,transparent 5px);
+ animation:stardrift 33s linear infinite,glint 6s ease-in-out infinite alternate;
+}
+@keyframes stardrift{to{transform:translate3d(0,var(--fall,256px),0)}}
+@keyframes glint{from{opacity:.53}to{opacity:.94}}
+body:has(dialog[open]):before,body:has(dialog[open]):after,body.still:before,body.still:after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 .brand{display:block;width:clamp(139px,42vw,180px);max-width:100%;height:auto;filter:drop-shadow(0 2px 8px #ab56ff33)}
 header{padding:calc(env(safe-area-inset-top) + 8px) 0 8px;border-color:#b89aff25}
 .tools button,.square,.pill{background:linear-gradient(#282238,#191622);border-color:#493a5f}
