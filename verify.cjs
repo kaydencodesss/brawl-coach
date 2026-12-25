@@ -57,6 +57,9 @@ assert(signals>0);console.log('Rank lists tested',signals);
 assert.equal(copiedStats('#PYY Trophies 12,345 best 23,456 3v3 victories 150 Battle record 28 days 50%Win rate 2 wins 2 losses','PYY')['28-day wins'],2);
 assert.throws(()=>copiedStats('#PYY Trophies 1 best 4','PQQ'));
 assert.throws(()=>importPlayer('PYY',JSON.stringify({items:[{battleTime:'a',battle:{result:'defeat'}}]})));
+assert.equal(profileData({tag:'#PYY',timestamp:1798185357,data:{trophies:321}},'PYY').trophies,321);
+assert.throws(()=>profileData({tag:'#PYY',data:{tag:'#PQQ',trophies:1}},'PYY'));
+assert.equal(trackedRanked([{type:'soloRanked'},{type:'friendly'}]).length,1);
 assert.equal(cleanTag(' #p y o j '),'PY0J');
 assert.throws(()=>profileData({tag:'#PJQ',trophies:5},'PYY'));
 assert.equal(profileData({data:{player:{tag:'#PYY',trophies:0}}},'PYY').trophies,0);
@@ -70,7 +73,7 @@ assert(lookupError(503).includes('temporarily'));
 assert(lookupError(429,'45').includes('45'));retryAt=0;
 (async()=>{
  player();$('tag').value='#PYY';
- fetch=async url=>({ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',name:'Test',trophies:333}});
+ fetch=async url=>({ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
  await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
  fetch=async()=>({ok:false,status:404});$('tag').value='#QQQ';await resolvePlayer();assert.equal(read('bc3tag',''),'PYY');
  assert.equal(storedPlayer('PYY').info.trophies,333);

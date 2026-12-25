@@ -547,7 +547,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.1.1 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.1.2 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  $('art').onclick=()=>{images=!images;save('bc_art',images);draw();closePanel()};
@@ -707,8 +707,17 @@ function cleanTag(raw){
  }
  return s.toUpperCase().replace(/[\s\u200b-\u200d]/g,'').replace(/^(#|%23)/,'').replace(/O/g,'0')
 }
+function sourceTime(raw){
+ const t=Number(raw?.timestamp)*1000;
+ return Number.isFinite(t)&&t>1500000000000&&t<Date.now()+300000?t:null
+}
 function profileData(response,id){
  const chain=[response?.data?.player,response?.player,response?.data,response];
+ if(chain.some(x=>x?.tag&&cleanTag(x.tag)!==id))throw Error('The returned tag does not match. Previous profile kept.');
+ // BrawlTools reports the tag on the outer envelope and trophies in data.
+ if(response?.tag&&response.data&&typeof response.data==='object'&&!Array.isArray(response.data)){
+  chain.push({...response.data,tag:response.tag})
+ }
  const item=chain.find(x=>cleanTag(x?.tag)===id&&Number.isSafeInteger(x.trophies)&&x.trophies>=0);
  if(!item)throw Error('No matching profile in the response. Nothing was replaced.');
  const record={name:String(item.name||'#'+id),tag:'#'+id};
@@ -747,8 +756,8 @@ async function playerRequest(id,path=''){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
  try{
   let r;
-  try{r=await fetch('https://api.brawltools.net/players/'+id+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})}
-  catch{throw Error(controller.signal.aborted?'Lookup timed out. Try again.':'Could not connect to BrawlTools. Check your network or import the profile below.')}
+  try{r=await fetch('https://api.brawltools.net/players/'+id+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'default'})}
+  catch{throw Error(controller.signal.aborted?'Lookup timed out. Try again.':'Could not connect to BrawlTools. Open the import menu below to load the two JSON links.')}
   if(!r.ok)throw Error(lookupError(r.status,r.headers?.get('Retry-After')));
   try{return await r.json()}catch{throw Error('Incomplete response. Try again later.')}
  }finally{clearTimeout(timer)}
@@ -791,7 +800,11 @@ function importPlayer(id,text){
  localStorage.setItem('player3_'+id,JSON.stringify(p));localStorage.setItem('bc3tag',JSON.stringify(id));
  return info?'Imported profile snapshot. No live sync.':'Imported matching battles. Duplicates count once.'
 }
-const importPane=()=>'<details class="copy"><summary>Import a profile or battle log</summary><p>If sync fails, enter your tag above. Open the English profile, copy the page text from your #tag through your stats, then paste it below. BrawlTools player or battle log JSON also works.</p><div id="sourceLinks"></div><textarea id="pasteStats" placeholder="Paste profile text or JSON" aria-label="Profile text or JSON" spellcheck="false"></textarea><small>Imported snapshots are saved locally. Importing a profile replaces its displayed stats. Your history stays intact. Never paste API keys or sign-in details.</small><button id="applyStats" class="outline">Import to this device</button><p id="importError" role="status"></p></details>';
+function trackedRanked(games){
+ // The API also uses soloRanked for Power League style Ranked matches.
+ return games.filter(g=>['soloranked','teamranked','ranked'].includes(key(g.type)))
+}
+const importPane=()=>'<details class="copy"><summary>Import a profile or battle log</summary><p>Enter your tag above. Open Player JSON, copy all the text, paste it here and tap Import. Repeat with Battle JSON for tracked results. You can also paste the English profile text from your #tag through your stats.</p><div id="sourceLinks"></div><textarea id="pasteStats" placeholder="Paste profile text or JSON" aria-label="Profile text or JSON" spellcheck="false"></textarea><small>Imported snapshots are saved locally. Importing a profile replaces its displayed stats. Your history stays intact. Never paste API keys or sign-in details.</small><button id="applyStats" class="outline">Import to this device</button><p id="importError" role="status"></p></details>';
 function sourceLinks(){
  const id=cleanTag($('tag').value);
  $('sourceLinks').innerHTML=/^[0289PYLQGRJCUV]{3,14}$/.test(id)?link('https://api.brawltools.net/player/'+id,'Open #'+id+' on BrawlTools')+'<p>'+link('https://api.brawltools.net/players/'+id,'Player JSON')+' · '+link('https://api.brawltools.net/players/'+id+'/battlelog','Battle JSON')+'</p>':'Enter your player tag first.'
@@ -807,10 +820,10 @@ async function resolvePlayer(){
  $('result').textContent='Checking #'+id+'…';$('lookup').disabled=true;$('tag').disabled=true;
  let message='',ok=false;
  try{
-  const profile=profileData(await playerRequest(id),id);
+  const raw=await playerRequest(id),profile=profileData(raw,id);
   if(syncSeq!==generation)return;
   const p=storedPlayer(id);
-  p.info=profile;p.origin='Synced';p.checked=Date.now();
+  p.info=profile;p.sourceTime=sourceTime(raw);p.origin='Synced';p.checked=Date.now();
   if(p.history.at(-1)?.[1]!==profile.trophies)p.history.push([p.checked,profile.trophies]);
   save('player3_'+id,p);save('bc3tag',id);ok=true;
   message='Profile synced. ';
@@ -843,11 +856,12 @@ function player(msg='',attempt=''){
  const tag=read('bc3tag',''),storage='player3_'+tag,p=read(storage,{manual:[],games:[],history:[]}),a=p.info;
  lab('Player tracker','<label>Public player tag<input id="tag" maxlength="250" autocomplete="off" placeholder="#PLAYER" value="'+html(attempt?'#'+attempt:tag?'#'+tag:'')+'"></label><small>Sync sends this tag to '+link('https://api.brawltools.net/docs','BrawlTools')+'. History stays on this device. Never enter login details.</small><button class="primary" id="lookup">Sync profile & recent matches</button><p id="result" role="status">'+html(msg)+'</p>'+
  (attempt?'<p>'+link('https://api.brawltools.net/player/'+attempt,'Check #'+attempt+' on BrawlTools')+'</p>'+(storedPlayer(attempt).info?'<button class="outline" id="cached">Open saved #'+attempt+'</button>':'')+'<small>Showing '+(tag?'#'+tag:'guest')+' below.</small>':'')+
- importPane()+
+ (attempt?importPane().replace('<details','<details open'):importPane())+
  (tag?'<p>'+link('https://api.brawltools.net/player/'+tag,'View #'+tag+' on BrawlTools')+'</p>':'')+
- (a?box('<b>'+html(a.name)+'</b> · '+html(p.origin||'Saved')+' '+dateLabel(p.checked)+line('Trophies',a.trophies)+line('Best',a.highestTrophies??'—')+line('Change since first sync',a.trophies-(p.history[0]?.[1]??a.trophies)))+
+ (a?box('<b>'+html(a.name)+'</b> · '+html(p.origin||'Saved')+' '+dateLabel(p.checked)+(p.sourceTime?'<br><small>Provider record · '+dateLabel(p.sourceTime)+'</small>':'')+line('Trophies',a.trophies)+line('Best',a.highestTrophies??'—')+line('Change since first record',a.trophies-(p.history[0]?.[1]??a.trophies)))+
  '<details><summary>Profile and brawler stats</summary>'+Object.entries(a).filter(([k,v])=>typeof v==='number'&&k!=='trophies').map(([k,v])=>line(html(k),v)).join('')+
  (a.brawlers||[]).map(b=>line(html(b.name)+' · Power '+html(b.power),b.trophies+' trophies')).join('')+'</details><details><summary>Trophy progress</summary>'+p.history.slice().reverse().map(([t,v])=>line(dateLabel(t),v)).join('')+'</details>':'')+
+ (trackedRanked(p.games).length?'<h3>Tracked Ranked · '+trackedRanked(p.games).length+' results</h3>'+box(totals(trackedRanked(p.games)))+'<small>Only matches labeled Ranked, soloRanked or teamRanked by the provider.</small>':'')+
  '<h3>Tracked results · all modes</h3>'+box(totals(p.games))+'<small>'+html(p.logOrigin||'Last update')+' '+dateLabel(p.logged)+' · Up to 2,000 observed battles across modes. Refresh after playing to reduce gaps. Draws excluded from win rate.</small>'+
  '<p>Tracked only. This is not a lifetime win rate. Only battles with a result count.</p><details><summary>Match history by map</summary>'+[...new Set(p.games.map(g=>g.map))].map(m=>line(html(m),totals(p.games.filter(g=>g.map===m)))).join('')+'</details>'+
  '<h3>Manual Ranked log · '+html(tag?'#'+tag:'Guest')+'</h3>'+box(totals(p.manual))+'<small>'+html(state.map)+' · Kept separate to avoid double counting</small><div class="tabs"><button id="victory">Win</button><button id="defeat">Loss</button><button id="draw">Draw</button><button id="reverse">Undo</button></div>'+
