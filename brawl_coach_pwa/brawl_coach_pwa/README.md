@@ -1,4 +1,4 @@
-# Brawl Coach 3.2
+# Brawl Coach 3.3
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -48,3 +48,11 @@ If the browser cannot reach the provider, use Player → Import a profile or bat
 Player lookup sends a public tag via a restricted lookup service to BrawlTools. It asks only for a profile and recent battles. No credentials, tag database or server-side match history are used. If the service is unreachable, the client tries BrawlTools directly. The provider can return older matches even after a successful request. Compare the latest battle time with the retrieval time.
 
 Pause falling stars in Settings. The background follows the device reduced-motion preference and pauses behind dialogs.
+
+## 3.3
+
+Tiers ranks frequency and placement across available map leaderboards. Rank, mode and saved filters are available. Absence from a published leaderboard means unlisted. The current map view is still in Meta. Selecting a brawler in Tiers opens map evidence, with direct links to switch maps.
+
+Enter picks in order, then open Player and choose your brawler before logging the result. Coach results compares manual outcomes by whether the chosen brawler was in the recorded top three. It is a descriptive comparison. Editing an earlier draft choice invalidates affected snapshots.
+
+Draft reviews used English automatic captions from SpenLC (ESl7HUWOpps, 2m38), CryingMan (1Wc2tJZRHYA, 0m51) and Drage (md79j7KpuWU, 11m20). Tests are tactical scenarios adapted from those discussions with unknown slots filled for testing. The linked esports broadcast is for further study. No video is treated as a Ranked sample.

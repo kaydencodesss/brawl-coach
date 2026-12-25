@@ -36,6 +36,22 @@ assert(names(first).some(n=>reach(findB(n))));
 assert(rated(first,'Edgar').risks.length);
 weight=true;feed=TEST;
 const now=new Date().toISOString();for(const k of ['ranked','bans','details'])feed[k].checked=now;console.log(rotation().length,fresh('ranked'));
+let preview=replay('Bounty','Hideout',[],[],6);
+assert(rated(preview,'Sprout').risks.some(r=>r.includes('dive opening')));
+assert(rated(replay('Bounty','Hideout',['Sprout'],['Hank'],7),'Gale').why.some(r=>r.includes('Protects Sprout')));
+assert(rated(replay('Heist','Safe Zone',['Colt'],['Amber'],7),'Cordelius').why.some(r=>r.includes('Defends while')));
+const zone=replay('Hot Zone','Unknown',['Spike','Tara'],['Hank','Penny','Dynamike']);
+assert(rated(zone,'Frank').why.some(r=>r.includes('occupy')));
+assert(!rated(replay('Hot Zone','Unknown',['Spike','Tara'],['Hank','Penny','Colette']),'Frank').why.some(r=>r.includes('occupy')));
+for(const rank of ['Overall','Mythic','Legendary','Masters to Pro']){
+ const chart=rotationBoard('All modes',rank);
+ assert(chart.coverage>0&&chart.total>0&&chart.list.length===roster.length);
+ assert(chart.list.every(x=>x.results.length?x.tier!=='?':x.tier==='?'));
+ assert(rotationBoard('Heist',rank).list.every(x=>x.results.every(r=>r.m.mode==='Heist')))
+}
+tierBoard();assert($('tierRows').innerHTML.includes('S tier'));
+console.log('Creator scenario and season board checks passed');
+state.first=true;state.slots.fill(null);state.target=6;const expected=analysis()[0].b.id;assign(expected);assert.equal(pickHistory()[0].top[0],expected);state.slots[0]=findB('Bo').id;assert.equal(pickHistory().length,0);state.slots.fill(null);state.decisions={};
 let signals=0, matchups=0, trios=0;
 for(const m of rotation()){
  state.mode=m.mode;state.map=m.name;state.rank='Blend';

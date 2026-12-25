@@ -7,11 +7,11 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body><div class="sky" aria-hidden="true"></div>
 <header><div class="wrap row"><h1><img class="brand" src="wordmark.svg" alt="Brawl Coach"></h1><div class="grow"></div>
 <button id="mapNav" class="pill" data-icon="map">Maps</button>
 <button id="settings" class="square" data-icon="settings" aria-label="Settings and data"></button></div></header>
-<nav class="wrap tools" aria-label="Ranked tools"><button id="meta">Meta</button><button id="build">Builds</button><button id="profile">Player</button><button id="notes">Patch</button><button id="health">Status</button></nav>
+<nav class="wrap tools" aria-label="Ranked tools"><button id="overall">Tiers</button><button id="meta">Meta</button><button id="build">Builds</button><button id="profile">Player</button><button id="notes">Patch</button><button id="health">Status</button></nav>
 <main class="wrap">
 <section class="board">
 <button id="arena" aria-label="Change mode and map"></button>
@@ -28,7 +28,7 @@
 <div class="grid" id="roster"></div>
 </section>
 </main>
-<footer class="wrap">BRAWL COACH &nbsp; / &nbsp; V3.2.1 <span>Unofficial fan project</span></footer>
+<footer class="wrap">BRAWL COACH &nbsp; / &nbsp; V3.3 <span>Unofficial fan project</span></footer>
 <dialog id="modal" aria-labelledby="title"><div class="row line"><h2 id="title"></h2><div class="grow"></div><button id="close" class="square" aria-label="Close" data-icon="x"></button></div><div id="body"></div></dialog>
 <input hidden id="file" type="file" accept=".csv,text/csv">
 <div id="toast" role="status"></div>

@@ -159,36 +159,6 @@ nav.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8p
 :root{--bg:#090710;--panel:#100e19;--purple:#c89bff;--line:#373044;--s:#cbc7d8}
 body{min-height:100vh;background:radial-gradient(ellipse at 16% 0%,#35186080,transparent 54%),radial-gradient(ellipse at 88% 40%,#44227538,transparent 53%),var(--bg);isolation:isolate}
 /* One full tile of overscan keeps both layers seamless on rotation. */
-body:before,body:after{
- content:"";position:fixed;inset:-256px 0 0;pointer-events:none;z-index:-1;
- background-size:271px 256px;
- background-image:
- radial-gradient(circle at 16px 34px,#fff 0.7px,#c7acff9c 1.3px,#9861ff40 3px,transparent 7px),
- radial-gradient(circle at 218px 148px,#fff 0.8px,#d4c6ff99 1.4px,#bd82ff36 3px,transparent 6px),
- radial-gradient(circle at 139px 95px,#e1d9ff 0.6px,transparent 1.5px),
- radial-gradient(circle at 61px 185px,#c199ff 0.6px,transparent 1.5px),
- radial-gradient(circle at 110px 230px,#fff 0.5px,transparent 1.3px),
- radial-gradient(circle at 201px 24px,#d5adff 0.6px,transparent 1.4px),
- radial-gradient(circle at 117px 62px,#fff 0.5px,transparent 1.1px),
- radial-gradient(circle at 49px 134px,#d9d5ff 0.8px,transparent 1.5px),
- radial-gradient(circle at 258px 201px,#be9eff 0.8px,transparent 1.4px);
- opacity:.69;animation:stardrift 54s linear infinite;
-}
-body:after{
- inset:-319px 0 0;background-size:347px 319px;--fall:319px;
- background-image:
- radial-gradient(circle at 55px 89px,#fff 1px,#ede4ffb3 1.5px,#bf87ff63 3px,#a558ff24 6px,transparent 10px),
- radial-gradient(1px 5px at 55px 89px,#fff9,transparent),
- radial-gradient(5px 1px at 55px 89px,#fff9,transparent),
- radial-gradient(circle at 198px 270px,#fff 1px,#b49cffbf 1.5px,#9b75ff3b 4px,transparent 8px),
- radial-gradient(circle at 319px 141px,#eadfff 0.8px,#c79bff52 2px,transparent 5px),
- radial-gradient(circle at 171px 33px,#fff 0.8px,#ba99ff40 2px,transparent 5px);
- animation:stardrift 33s linear infinite,glint 6s ease-in-out infinite alternate;
-}
-@keyframes stardrift{to{transform:translate3d(0,var(--fall,256px),0)}}
-@keyframes glint{from{opacity:.53}to{opacity:.94}}
-body:has(dialog[open]):before,body:has(dialog[open]):after,body.still:before,body.still:after{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}}
 .brand{display:block;width:clamp(139px,42vw,180px);max-width:100%;height:auto;filter:drop-shadow(0 2px 8px #ab56ff33)}
 header{padding:calc(env(safe-area-inset-top) + 8px) 0 8px;border-color:#b89aff25}
 .tools button,.square,.pill{background:linear-gradient(#282238,#191622);border-color:#493a5f}
@@ -211,3 +181,27 @@ header h1{mix-blend-mode:screen}
 #rateHint:empty,#result:empty{display:none}
 #rateHint{padding:12px;background:#211831;border:1px solid #52406f;border-radius:12px;color:#efebff}
 #lookup:disabled{opacity:.8}
+nav.tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tierFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#savedTiers{flex:none;padding:8px 12px}
+#savedTiers[aria-pressed=true]{background:#482872;color:#fff}
+.band{background:#1a1624;padding:10px;border:1px solid #372c4d;border-radius:14px;margin:10px 0}
+.band>b{color:#d2b4ff;font:700 21px BC;margin-right:8px;text-transform:uppercase}
+.band:first-child{background:linear-gradient(150deg,#42246a,#211831);border-color:#8259b3}
+.band .tier{margin-top:9px}
+.band button{position:relative;display:block;border:0;padding:0;background:none;align-self:start}
+.band button span{font-size:11px;line-height:1.15}
+.band button small{position:absolute;right:0;top:0;background:#100820e8;color:white;padding:2px 4px;border-radius:5px;font-size:11px}
+.lab button.tierMap{width:100%;justify-content:space-between;text-align:left;margin:6px 0;padding:9px}
+.tierMap small{display:block;font-weight:400}
+.tierMap b{color:var(--purple)}
+@media(max-width:390px){nav.tools{gap:3px}.tools button{padding:1px;font-size:11px}#health:before{display:none}}
+/* Keep the sky visible between controls and across the arena, including on iOS. */
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+header,nav.tools,main.wrap,footer{position:relative}
+.sky:before,.sky:after,#arena:before{content:"";pointer-events:none;position:absolute;inset:-192px 0 0;background-size:218px 192px;background-image:radial-gradient(circle at 13px 48px,#fff 1px,#c993ffab 2px,#a66aff45 4px,transparent 8px),radial-gradient(circle at 126px 119px,#fff 1px,#ad8aff8c 2px,transparent 6px),radial-gradient(circle at 185px 79px,#fbf5ff 1px,transparent 2px),radial-gradient(circle at 58px 165px,#dabfff 1px,transparent 2px);opacity:.85}
+.sky:after{inset:-192px 0 0;background-position:70px 47px;background-size:309px 192px;opacity:.48}
+#arena:before{opacity:.87;mask-image:linear-gradient(90deg,transparent 28%,black 66%)}
+body.moving .sky:before,body.moving #arena:before{animation:fall 12s linear infinite!important}
+body.moving .sky:after{animation:fall 22s linear infinite!important}
+@keyframes fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,192px,0)}}
