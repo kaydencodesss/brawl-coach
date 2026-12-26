@@ -1,6 +1,19 @@
-# Brawl Coach 3.6
+# Brawl Coach 3.7
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
+
+## V3.7 draft performance
+
+1. In Player, sync or use your tag locally before starting a new draft. Local selection makes no player request.
+2. Set the map and pick order. Enter all six brawlers in sequence. The device saves the first three suggestions, the evidence level and a short reason before each allied choice. An out-of-order or incomplete board can lack usable decisions. Coach shows the tracking state after a complete draft.
+3. After playing, sync or load a battle log from JSON under Player. Matching runs locally. No background polling or player histories in GitHub. Each device keeps up to 160 completed drafts per tag and 2,000 battles per tag.
+4. Open Tools → Draft performance. Synced, imported and manually reported results have separate totals. Filter by the last week or the active map. Enter manual results under Player and select your brawler to tag the decision. Previous versions remain in the manual Coach results section.
+
+Automatic matching requires a unique Ranked battle, player tag, matching map and mode, both three-brawler lineups, and a timestamp within 20 minutes after board completion. The battle must also uniquely identify one draft. Teams may appear in either order. Multiple possible rounds require a selection under pending drafts. One result is counted per board. It represents one battle and does not establish a series result. Exclude incorrect links in pick history. Draws stay outside the win-rate denominator. Imported files are unverified input. No result proves that a recommendation caused a win.
+
+Repeated sync within the provider's 30-second cache window reuses a completed lookup. A partial profile sync can retry just the battle log for five minutes. Quota and access errors are never retried through another route. The public endpoints may be unavailable. Credentials do not belong in this repository.
+
+Data status separates the date of Brawl Time Ninja's sample from the time GitHub retrieved it. Each map retains its own date. Expired samples stop contributing even when the site remains open. The scheduled ability catalog tries BrawlAPI with Brawlify as a fallback. A successful fetch does not establish that every brawler is covered.
 
 ## Using the board
 
@@ -37,7 +50,7 @@ The draft scorer checks remaining answers, lane and objective coverage, overlapp
 
 Run `node verify.cjs` at repository root. It exercises both draft orders and partial historical scenarios from public reports. Unknown maps are left unscored in those scenarios. Tests check behavior and cannot measure win-rate improvements.
 
-Player sync uses Brawl Coach Lookup with a direct BrawlTools fallback. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
+Player sync tries BrawlTools first and can use Brawl Coach Lookup for transport or gateway failures. It requires a matching profile before changing the active tag. Saved match counts are tracked only and are incomplete when sessions are missed. The app does not send player results to GitHub. Missing records, rate limits and provider problems leave the last saved results intact.
 
 The wordmark uses outlined Barlow Condensed. The separate 512px star emblem and the QR linking to the unchanged Pages address are in this folder.
 
@@ -45,7 +58,7 @@ If the browser cannot reach the provider, use Player → Import a profile or bat
 
 ## 3.2
 
-Player lookup sends a public tag via a restricted lookup service to BrawlTools. It asks only for a profile and recent battles. No credentials, tag database or server-side match history are used. If the service is unreachable, the client tries BrawlTools directly. The provider can return older matches even after a successful request. Compare the latest battle time with the retrieval time.
+Player lookup sends a public tag to BrawlTools. It asks only for a profile and recent battles. No credentials, tag database or server-side match history are used. If the direct connection fails, the lookup service can forward the tag. Explicit rate limits are respected. The provider can return older matches even after a successful request. Compare the latest battle time with the retrieval time.
 
 Pause falling stars in Settings. The background follows the device reduced-motion preference and pauses behind dialogs.
 

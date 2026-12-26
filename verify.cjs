@@ -105,6 +105,57 @@ for(const m of rotation()){
 }
 delete feed.ninja;state.rank='Blend';
 console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed');
+// Frozen, synthetic fixtures. These never enter a user's history.
+{
+ const old=JSON.stringify(state),savedWeight=weight;
+ save('bc3tag','PYY');weight=false;state.first=true;
+ const actors=['Colette','Brock','Colt','Edgar','Rico','Nita'];
+ state.mode='Heist';state.map='Bridge Too Far';$('reset').onclick();$('skip').onclick();
+ const firstThree=analysis().slice(0,3).map(x=>x.b.id);
+ for(const i of order())assign(findB(actors[i-6]).id,i);
+ const p=storedPlayer('PYY');assert.equal(p.boards.length,1);
+ const snap=p.boards[0],start=snap.t;
+ assert.equal(snap.choices.length,3);assert.deepEqual(snap.choices[0].top,firstThree);
+ assert.deepEqual(snap.choices.map(x=>x.position),[1,4,5]);
+ $('undo').onclick();assert.equal(storedPlayer('PYY').boards.length,0);
+ assign(findB('Nita').id);$('reset').onclick();
+ assert.equal(storedPlayer('PYY').boards.length,1);
+ const toStamp=t=>new Date(t).toISOString().replace(/[-:]/g,'');
+ const participants=actors.map((name,i)=>({tag:i?'#LQY'+i:'#PYY',brawler:{name}}));
+ const item={battleTime:toStamp(start-60000),event:{map:'Bridge Too Far'},battle:{type:'soloRanked',mode:'heist',teams:[participants.slice(3),participants.slice(0,3)],result:'victory'}};
+ snap.t=start-120000;
+ const games=mergeLog([], [item,item],'PYY');
+ assert.equal(games.length,1);
+ assert(!JSON.stringify(games).includes('LQY'));
+ const outcome=(g=games,d=[snap])=>matchBoards({games:g,boards:d});
+ assert.equal(outcome().links.length,1);
+ assert.equal(outcome().links[0].pick.id,findB('Colette').id);
+ assert.equal(outcome(games,[snap,{...snap,id:'second'}]).links.length,0);
+ assert.equal(outcome(games,[{...snap,t:start}]).links.length,0);
+ assert.equal(outcome(games,[{...snap,t:start-22*60000}]).links.length,0);
+ assert.equal(outcome(games,[{...snap,map:'Safe Zone'}]).links.length,0);
+ assert.equal(outcome(games,[{...snap,mode:'Hot Zone'}]).links.length,0);
+ assert.equal(outcome(games,[{...snap,enemies:snap.allies}]).links.length,0);
+ for(const type of ['friendly','rankedDuo','regular'])assert.equal(outcome([{...games[0],type}]).links.length,0);
+ assert.equal(outcome(mergeLog([],[item],'GQQ')).links.length,0);
+ assert.equal(outcome(mergeLog([],[{...item,battle:{...item.battle,teams:[[participants[0]],participants.slice(3)]}}],'PYY')).links.length,0);
+ const rounds=mergeLog(games,[{...item,battleTime:toStamp(start-30000)}],'PYY');
+ assert.equal(outcome(rounds).links.length,0);
+ assert.equal(outcome(rounds).waiting[0].hits.length,2);
+ assert.equal(outcome(rounds,[{...snap,locked:games[0].t}]).links.length,1);
+ const pasted=mergeLog([], [item],'PYY','Imported');
+ assert.equal(outcome(pasted).links[0].origin,'Imported');
+ assert.equal(mergeLog(games,[{...item,battle:{...item.battle,result:'defeat'}}],'PYY','Imported')[0].r,'victory');
+ assert.equal(mergeLog(pasted,[item],'PYY')[0].origin,'Synced');
+ p.boards=[snap];p.games=[];save('player3_PYY',p);
+ importPlayer('PYY',JSON.stringify({items:[item]}));
+ performancePanel('Imported');assert($('body').innerHTML.includes('1 recorded pick'));
+ assert($('body').innerHTML.includes('100.0% wins'));
+ performancePanel('Synced');assert($('body').innerHTML.includes('0 recorded picks'));
+ assert(!reportRows([{...outcome().links[0],r:'draw'}]).includes('100.0% wins'));
+ closePanel();save('player3_PYY',{manual:[],games:[],history:[]});save('bc3tag','');state=JSON.parse(old);weight=savedWeight;log=[];
+ console.log('V3.7 attribution, invalidation, ambiguous rounds, duplicate and source checks passed')
+}
 let signals=0, matchups=0, trios=0;
 for(const m of rotation()){
  state.mode=m.mode;state.map=m.name;state.rank='Blend';
@@ -153,7 +204,7 @@ assert.throws(()=>profileData({tag:'#PJQ',trophies:5},'PYY'));
 assert.equal(profileData({data:{player:{tag:'#PYY',trophies:0}}},'PYY').trophies,0);
 assert.throws(()=>normalizeGames({items:[null]},'PYY'));
 assert.throws(()=>normalizeGames([{battleTime:'123',battle:{players:[{tag:'#QQQ'}]}}],'PYY'));
-const battle={battleTime:'20261225T000000.000Z',battle:{result:'victory'}};
+const battle={battleTime:'20261225T000000.000Z',battle:{players:[{tag:'#PYY'}],result:'victory'}};
 assert.equal(mergeLog([],[battle,battle]).length,1);
 assert(lookupError(404).includes('No record'));
 assert(lookupError(403).includes('denied'));
@@ -164,31 +215,34 @@ assert(!cooldownText().includes('56941'));
 retryAt=0;
 (async()=>{
  player();$('tag').value='#PYY';
- fetch=async (url,opts)=>({ok:true,json:async()=>opts.body.startsWith('battles:')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
+ fetch=async (url,opts)=>({ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}});
  await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
  fetch=async()=>({ok:false,status:404});$('tag').value='#QQQ';await resolvePlayer();assert.equal(read('bc3tag',''),'PYY');
  assert.equal(storedPlayer('PYY').info.trophies,333);
- fetch=async(url,opts)=>{if(url===lookupHost+'/lookup')throw Error('offline');return {ok:true,json:async()=>url.endsWith('battlelog')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}}};
+ const expireCache=()=>save('player3_PYY',{...storedPlayer('PYY'),checked:Date.now()-60000});
+ let duplicates=0;fetch=async()=>{duplicates++;throw Error('repeat')};$('tag').value='#PYY';await resolvePlayer();assert.equal(duplicates,0);
+ expireCache();
+ fetch=async(url,opts)=>{if(url!==lookupHost+'/lookup')throw Error('offline');return {ok:true,json:async()=>opts.body.startsWith('battles:')?{items:[battle]}:{tag:'#PYY',data:{name:'Test',trophies:333}}}};
  $('tag').value='#PYY';await resolvePlayer();assert.equal(storedPlayer('PYY').games.length,1);
 assert.equal(profileData({tag:'#PYY',data:{player:{trophies:100}}},'PYY').trophies,100);
-let transport=0;
+expireCache();let transport=0;
 fetch=async(url,opts)=>{
  transport++;
- if(url===lookupHost+'/lookup')return {ok:false,status:503};
- return {ok:true,json:async()=>url.endsWith('battlelog')?{data:{battleLog:{items:[battle]}}}:{tag:'#PYY',data:{trophies:334}}}
+ if(url!==lookupHost+'/lookup')return {ok:false,status:503};
+ return {ok:true,json:async()=>opts.body.startsWith('battles:')?{data:{battleLog:{items:[battle]}}}:{tag:'#PYY',data:{trophies:334}}}
 };
 await resolvePlayer();assert.equal(transport,4);assert.equal(storedPlayer('PYY').info.trophies,334);
-fetch=async()=>({ok:true,json:async()=>({tag:'#PYY',timestamp:Date.now()-3*864e5,data:{trophies:111}})});
+expireCache();fetch=async()=>({ok:true,json:async()=>({tag:'#PYY',timestamp:Date.now()-3*864e5,data:{trophies:111}})});
 await resolvePlayer();assert.equal(storedPlayer('PYY').info.trophies,334);
 let profiles=0,logs=0;
 fetch=async(url,opts)=>{
- const log=opts.body.startsWith('battles:');
+ const log=url.endsWith('battlelog');
  if(log)logs++;else profiles++;
  return {ok:true,json:async()=>log?{items:logs===1?[]:[battle]}:{tag:'#PYY',data:{trophies:335}}}
 };
 await resolvePlayer();assert(storedPlayer('PYY').awaitingLog);assert.equal(storedPlayer('PYY').games.length,1);
 await resolvePlayer();assert.equal(profiles,1);assert.equal(logs,2);assert.equal(storedPlayer('PYY').awaitingLog,false);
- let calls=0;
+ expireCache();let calls=0;
  fetch=async()=>{calls++;return {ok:false,status:429,headers:{get:()=> '3600'}}};
  await resolvePlayer();await resolvePlayer();assert.equal(calls,1);
  assert.equal(storedPlayer('PYY').games.length,1);

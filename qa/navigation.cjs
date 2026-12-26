@@ -15,7 +15,7 @@ $('recList').onclick({target:{closest(){return {dataset:{rec:firstId}}}}});
 assert.equal(state.slots[0],firstId);
 assert(!$('recList').innerHTML.includes('data-rec="'+firstId+'"'));
 const stage=JSON.stringify(state);
-for(const id of ['coach','practice','profile','counters','settings','overall','trend34','meta','notes','plan34','build','mapNav','health']){
+for(const id of ['coach','practice','profile','performance37','counters','settings','overall','trend34','meta','notes','plan34','build','mapNav','health']){
  $(id).onclick();assert(modal.open,id);closePanel();assert.equal(JSON.stringify(state),stage,id)
 }
 $('undo').onclick();assert(!state.slots[0]);
@@ -23,5 +23,5 @@ role='Saved';shortlist=[firstId];grid();assert.equal($('total').textContent,1);
 $('quick').onclick();assert.equal($('total').textContent,10);
 $('quick').onclick();assert($('total').textContent>100);
 assert.equal(sourceBadge({rows:[],extra:true,primary:true}).includes('2 sources'),true);
-console.log('Quick selection, undo, 13 panel routes and Saved filter passed');
+console.log('Quick selection, undo, 14 panel routes and Saved filter passed');
 `,ctx)

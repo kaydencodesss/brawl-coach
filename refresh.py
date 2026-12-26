@@ -7,7 +7,7 @@ class Page(HTMLParser):
  def __init__(self,url):
   super().__init__()
   self.links=[]; self.words=[]; self.skip=False; self.anchor=None
-  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.6 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=20) as r:
+  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.7 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=20) as r:
    self.feed(r.read(7000000).decode('utf8','replace'))
   self.text=' '.join(' '.join(self.words).split())
  def handle_starttag(self,t,a):
@@ -149,8 +149,8 @@ def ninja(page):
  if len(good)<6:raise ValueError('Incomplete ranked index')
  previous=out.get('ninja',{})
  if previous.get('checked','')>checked:raise ValueError('Older index')
- local=dict(previous.get('value',{}).get('byMap',{}))
- out['ninja']={'checked':checked,'value':dict(maps=good,bans=ninja_bans(page),byMap=local)}
+ local={m:v for m,v in previous.get('value',{}).get('byMap',{}).items() if m in names.values()}
+ out['ninja']={'checked':checked,'fetched':now,'value':dict(maps=good,bans=ninja_bans(page),byMap=local)}
  end=time.monotonic()+75
  for m,u in list(links.items())[:32]:
   if time.monotonic()>end:break
@@ -159,7 +159,7 @@ def ninja(page):
    detail=Page(u)
    stamp=ninja_date(detail)
    if stamp>=local.get(m,{}).get('checked',''):
-    local[m]=dict(checked=stamp,bans=ninja_bans(detail),url=u)
+    local[m]=dict(checked=stamp,fetched=now,bans=ninja_bans(detail),url=u)
   except Exception as e:
    print('Secondary map',m,e)
    if getattr(e,'code',None) in (403,429):break
@@ -174,11 +174,17 @@ if out.get('ranked',{}).get('checked')==now:
  out['daily']=(series+[snapshot()])[-32:]
 
 out['attempt']=now
-path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
-try:
- with urlopen(Request('https://api.brawlify.com/v1/brawlers',headers={'User-Agent':'BrawlCoach/3.6 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=15) as r:
-  items=json.load(r)['list']
-  gear={str(b['id']):[[[i['name'],i.get('description','')[:320]] for i in b[k]] for k in ('gadgets','starPowers')] for b in items if b.get('gadgets') and b.get('starPowers')}
-  if len(gear)>80:save('gear',gear)
-except Exception as e:print('Build catalog unavailable',e)
+# Both catalog sources expose the same list envelope. Keep the last good
+# snapshot on failure. A catalog fetch says nothing about Ranked win rates.
+for provider,url in [('BrawlAPI','https://api.brawlapi.com/v1/brawlers'),('Brawlify','https://api.brawlify.com/v1/brawlers')]:
+ try:
+  with urlopen(Request(url,headers={'User-Agent':'BrawlCoach/3.7 (+https://github.com/kaydencodesss/brawl-coach)'}),timeout=15) as r:
+   items=json.load(r)['list']
+  gear={str(b['id']):[[[i['name'],(i.get('description') or '')[:320]] for i in b[k]] for k in ('gadgets','starPowers')] for b in items if b.get('gadgets') and b.get('starPowers')}
+  if len(gear)<=80:raise ValueError('Incomplete ability catalog')
+  save('gear',gear)
+  out['gear']['source']=provider
+  print('Ability catalog',provider,len(gear))
+  break
+ except Exception as e:print('Build catalog unavailable',provider,e)
 path.write_text(json.dumps(out,ensure_ascii=False,indent=1))
