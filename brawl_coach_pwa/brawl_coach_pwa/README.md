@@ -1,6 +1,14 @@
-# Brawl Coach 3.9
+# Brawl Coach 4.0
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
+
+## V4.0 competitive draft engine
+
+Open Coach during a draft for the current pick stage. When you have consecutive turns, the first three safe recommendations can show a suggested follow-up. Coach simulates the next allied turn using the same scoring and exclusions. It saves only choices you actually make.
+
+Map matchups use the direction supplied by the feed. A shift measures percentage points relative to usual performance. Each pair counts once, using its largest sample. Conflicting directions, malformed shifts and samples below 40 are excluded. The engine scales shifts by sample size, caps their contribution and discounts opponents a teammate already covers. The strongest available published reply informs early risk. Missing pairings fall back to role estimates. No extra win probability is inferred.
+
+Competitive placement bonuses require above-even results. All-rank matchup rows stay labeled in bracket views. An additional cross-bracket bonus requires a positive Masters to Pro placement plus another positive bracket in Blend. Coefficients are tactical estimates. Draft performance separates V4.0 snapshots and shows strategy by stage.
 
 ## V3.9 outcome review
 

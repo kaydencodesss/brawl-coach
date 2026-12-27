@@ -116,7 +116,7 @@ function captureDecision(i,id){
  const options=analysis(),chosen=options.find(x=>x.b.id===id);
  if(!chosen)return null;
  const noForm=options.slice().sort((a,b)=>Number(a.unsafe)-Number(b.unsafe)||b.beforeForm-a.beforeForm||a.b.name.localeCompare(b.b.name)).slice(0,3).map(x=>x.b.id);
- return {v:'3.9',noForm,personalDelta:chosen.personalDelta,before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
+ return {v:'4.0',stage:reply40(i).title,coverage:chosen.evidence.notes||'Tactical estimate',noForm,personalDelta:chosen.personalDelta,before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
   position:order().indexOf(i)+1,rank:state.rank,level:chosen.evidence.level,
   basis:chosen.rows.length?'CSV':chosen.extra&&chosen.primary?'Two sources':chosen.primary?'BrawlZone':chosen.extra?'Ninja':'Tactical',
   reason:chosen.why[0]||chosen.b.role,risk:chosen.risks.at(-1)||'',at:Date.now()}
@@ -132,7 +132,7 @@ function registerBoard(){
  const p=storedPlayer(run.owner);
  const boards=p.boards||[],old=boards.find(d=>d.id===run.id);
  if(old?.dismissed||old?.locked||old&&matchBoards(p).links.some(g=>g.boardId===old.id))return;
- const choices=pickHistory().filter(d=>['3.7','3.8','3.9'].includes(d.v));
+ const choices=pickHistory().filter(d=>['3.7','3.8','3.9','4.0'].includes(d.v));
  const complete=state.slots.slice(6).every(Boolean)&&choices.length===3;
  if(!old&&!complete)return;
  const rest=boards.filter(d=>d.id!==run.id);
@@ -274,28 +274,28 @@ function outcomes39(rows){
  (alerts.length?alerts.map(card).join(''):'<p>'+(ready.length?'No repeated shortfall in the comparisons available.':'Collecting results for same-map comparisons.')+'</p>')+
  '<details><summary>Review progress · '+report.length+' map and brawler pairs</summary><p>Each comparison uses your other top 3 choices on that map, mode and Coach version. A review flag needs 8 decisions across 3 days, 10 comparison games, a gap of at least 10 percentage points and both chronological halves below the comparison rate. Flags prompt review only. Opponents and pick order can differ.</p>'+
  report.filter(x=>!x.flag).map(card).join('')+'</details>'+
- '<details><summary>Did personal form change the list?</summary><p>V3.9 saves a second ranking with recent form removed and power levels unchanged. The game result belongs only to the pick you played.</p>'+
+ '<details><summary>Did personal form change the list?</summary><p>V3.9 and later save a second ranking with recent form removed and power levels unchanged. The game result belongs only to the pick you played.</p>'+
  line('Top 3 order changed',shift.length+' of '+newer.length)+line('Played a new entry',rate39(shift.filter(g=>rank(g)>=0&&!g.pick.noForm.includes(g.pick.id))).text)+
  '<p>The 95% Wilson interval shows uncertainty in the observed top 3 win rate. Games from the same session can be correlated.</p></details>'
 }
 function reportRows(rows){
- const tagged=rows.filter(g=>['3.7','3.8','3.9'].includes(g.pick?.v));
+ const tagged=rows.filter(g=>['3.7','3.8','3.9','4.0'].includes(g.pick?.v));
  const group=(name,fn)=>{const items=tagged.filter(fn);return line(name,items.length?totals(items):'—')};
  const split=fn=>[...new Set(tagged.map(fn))].map(k=>group(html(k),g=>fn(g)===k)).join('');
  return '<small>'+tagged.length+(tagged.length===1?' recorded pick':' recorded picks')+' · '+html(totals(tagged))+'</small>'+outcomes39(tagged)+
- (tagged.length?'<details><summary>Pick order &amp; evidence</summary>'+group('First pick',g=>g.pick.position===1)+group('Picks 2–5',g=>g.pick.position>1&&g.pick.position<6)+group('Last pick',g=>g.pick.position===6)+split(g=>g.pick.level+' confidence')+split(g=>g.pick.rank+' setting')+'</details>'+
+ (tagged.length?'<details><summary>Pick order &amp; evidence</summary>'+group('First pick',g=>g.pick.position===1)+group('Picks 2–5',g=>g.pick.position>1&&g.pick.position<6)+group('Last pick',g=>g.pick.position===6)+split(g=>g.pick.level+' confidence')+split(g=>g.pick.rank+' setting')+split(g=>g.pick.stage||'Earlier engine')+'</details>'+
  '<details><summary>By map &amp; brawler</summary>'+split(g=>g.map)+split(g=>byId.get(g.pick.id)?.name||'Unknown')+'</details>':'')+
  '<h3>Pick history</h3>'+(tagged.slice(0,30).map(g=>{
   const x=g.pick,b=byId.get(x.id);
   return '<details class="review37"><summary>'+html(b?.name||'Unknown')+' · '+html(g.map)+' · '+html(g.r)+'</summary>'+
   '<small>'+dateLabel(g.t)+' · Pick '+x.position+' · '+html(x.rank)+' · '+(g.confirmed?'User linked':html(g.origin||'Manual'))+'</small>'+
-  '<p>Top 3 · '+html(x.top.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p><p>'+html(x.level+' confidence · '+x.basis+' · '+x.reason)+'</p>'+
+  (x.stage?'<small>'+html(x.stage)+' · '+html(x.coverage)+'</small>':'')+'<p>Top 3 · '+html(x.top.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p><p>'+html(x.level+' confidence · '+x.basis+' · '+x.reason)+'</p>'+
   (x.personalDelta?'<p>Personal fit · '+(x.personalDelta>0?'+':'')+html(x.personalDelta)+'</p>':'')+(x.risk?'<p class="risk">'+html(x.risk)+'</p>':'')+(x.noForm&&x.noForm.join()!==x.top.join()?'<p>Without recent form · '+html(x.noForm.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p>':'')+(g.boardId&&g.origin?'<button class="outline" data-hide37="'+html(g.boardId)+'">Exclude this draft</button>':'')+'</details>'
  }).join('')||'<p>Enter all six picks in order with a saved tag, then sync or import the battle log. You can also tag your own result under Player.</p>')
 }
 function performancePanel(source='',scope='Last 28 days',version='All versions'){
  const tag=read('bc3tag',''),p=storedPlayer(tag),{links,waiting}=matchBoards(p);
- const manual=p.manual.filter(g=>['3.7','3.8','3.9'].includes(g.pick?.v));
+ const manual=p.manual.filter(g=>['3.7','3.8','3.9','4.0'].includes(g.pick?.v));
  source=source||(links.some(x=>x.origin==='Synced')?'Synced':links.length?'Imported':manual.length||!tag?'Manual':'Synced');
  const pool=source==='Manual'?manual:links.filter(x=>x.origin===source);
  const rows=pool.filter(x=>(version==='All versions'||'V'+x.pick.v===version)&&(scope==='All time'||(scope==='This map'?key(x.map)===key(state.map)&&key(x.mode)===key(state.mode):x.t>=Date.now()-(scope==='Last 7 days'?7:28)*864e5)));
@@ -303,7 +303,7 @@ function performancePanel(source='',scope='Last 28 days',version='All versions')
  const review=waiting.filter(x=>x.hits.length);
  lab('Draft performance','<div class="row"><b>'+html(tag?'#'+tag:'Guest')+'</b><div class="grow"></div><button id="goPlayer37" class="outline">Player &amp; sync</button></div>'+
  '<div class="tabs">'+['Synced','Imported','Manual'].map(s=>'<button data-source37="'+s+'" class="'+(source===s?'active':'')+'">'+s+' · '+(s==='Manual'?manual.length:links.filter(x=>x.origin===s).length)+'</button>').join('')+'</div>'+
- '<div class="filters39">'+select('scope37','Show results',['Last 28 days','Last 7 days','This map','All time'],scope)+select('version39','Coach version',['All versions','V3.9','V3.8','V3.7'],version)+'</div>'+
+ '<div class="filters39">'+select('scope37','Show results',['Last 28 days','Last 7 days','This map','All time'],scope)+select('version39','Coach version',['All versions','V4.0','V3.9','V3.8','V3.7'],version)+'</div>'+
  '<small>'+(source==='Manual'?'Self-reported results with a tagged pick.':source==='Imported'?'Matched to imported logs. Files cannot be independently verified.':'Matches from provider sync only.')+' Each source is separate. Tabs count all saved results. This map covers all saved dates.</small>'+
  (tag?'<details'+(review.length?' open':'')+'><summary>'+pendingRows.length+' pending · '+review.length+' need review</summary>'+
  '<p>Automatic links require the same player, map, mode and both teams in a Ranked battle within 20 minutes after a complete draft. Multiple matches require you to choose one. Each draft counts once. Unmatched boards appear for 24 hours.</p>'+
@@ -334,7 +334,7 @@ function performancePanel(source='',scope='Last 28 days',version='All versions')
 $('performance37').onclick=()=>performancePanel();
 
 function resultPanel(log){
- const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7','3.8','3.9'].includes(g.pick?.v));
+ const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7','3.8','3.9','4.0'].includes(g.pick?.v));
  const top=scored.filter(g=>g.pick.top.includes(g.pick.id)),other=scored.filter(g=>!g.pick.top.includes(g.pick.id));
  const choices=state.session&&state.session.owner!==read('bc3tag','')?[]:pickHistory();
  return (choices.length?'<label>Your brawler<select id="played"><option value="">Log without a pick</option>'+choices.map(d=>'<option value="'+d.id+'">'+html(byId.get(d.id)?.name)+' · '+(d.top.includes(d.id)?'Top 3':'Outside top 3')+'</option>').join('')+'</select></label>':'<p>Enter picks in draft order to compare results.</p>')+
@@ -721,18 +721,75 @@ const winConditions={
  Bounty:[reach,'ranged pressure'],
  Wipeout:[reach,'ranged pressure']
 };
+// The feed puts the favored name first, even for "loses to" rows.
+// A shift is relative to usual performance, never a head-to-head win probability.
+function magnitude40(row){return Number(String(row[3]).replace(/^[+−-]/,''))}
+function pairs40(rows){
+ const unique=new Map();
+ for(const row of rows||[]){
+  if(!validPair(row))continue;
+  const [a,b,n]=row,token=[key(a),key(b)].sort().join('|'),old=unique.get(token);
+  if(old===null)continue;
+  if(old&&key(old[0])!==key(a)){unique.set(token,null);continue}
+  if(!old||n>old[2]||n===old[2]&&magnitude40(row)<magnitude40(old))unique.set(token,row)
+ }
+ return [...unique.values()].filter(Boolean)
+}
+function strength40(row){
+ const n=row[2],size=Math.min(1,magnitude40(row)/25);
+ return size*n/(n+65)*(isBand()?.82:1)
+}
+function reply40(index){
+ const seq=order(),at=seq.indexOf(index);
+ if(at<0)return {title:state.first?'Protect the opener':'Deny their opener',hint:state.first?'Pick a brawler to protect before banning.':'Prioritize threats the other team can take immediately.'};
+ const side=i=>i<9,remaining=seq.filter(i=>i!==index&&!state.slots[i]);
+ const rivals=remaining.filter(i=>side(i)!==side(index)).length;
+ const last=remaining.length===0;
+ if(last)return {title:'Final pick',hint:'Complete the objective and answer uncovered threats.'};
+ if(!rivals)return {title:'Close the lineup',hint:'All opponents are visible. Fill the remaining team roles.'};
+ if(remaining.length===5)return {title:'Blind opener',hint:'Prefer flexible lanes. Check who can still counter this pick.'};
+ if(!remaining.some(i=>side(i)===side(index)))return {title:'Team lock',hint:'Secure the objective and leave no shared weakness for their last pick.'};
+ const next=remaining[0];
+ return {title:side(next)===side(index)?'Back-to-back picks':'Counter-pick',hint:side(next)===side(index)?'Cover a threat now and use the next slot for a complementary role.':'Answer their exposed lane without inviting an easy reply.'}
+}
+// Simulate only an uninterrupted allied second pick. No UI writes, saved decisions or enemy guesses.
+function follow40(list){
+ const i=state.target,seq=order(),at=seq.indexOf(i),j=seq[at+1],out=new Map();
+ if(i<6||i>8||j==null||j>8||i!==nextPick()||seq.slice(at).some(k=>state.slots[k]))return out;
+ try{
+  for(const x of list.slice(0,3)){
+   if(x.unsafe)continue;
+   state.slots[i]=x.b.id;state.target=j;
+   const partner=analysis().find(y=>!y.unsafe);
+   if(partner)out.set(x.b.id,partner.b.name)
+  }
+ }finally{state.target=i;state.slots[i]=null}
+ return out
+}
+function stage40(index){
+ const stage=reply40(index);
+ const active=canWeight(),count=active?detail()?.vs?.length||0:0;
+ const sources=samples().size?'Imported CSV':!weight?'Ranked weighting off':state.rank==='Diamond'?'Diamond needs CSV':!active?'No fresh Ranked map sample':state.rank+' · '+count+' featured matchups across all ranks';
+ return '<section class="stage40"><small>'+html(sources)+'</small><strong>'+stage.title+'</strong><span>'+stage.hint+'</span></section>'
+}
 function draftContext(index,friends,foes,terrain,pairs){
  const excluded=new Set(state.slots.filter((id,i)=>i!==index&&id));
  const available=roster.filter(b=>!excluded.has(b.id));
  const final=foes.length===3&&friends.length===2;
  const open=terrain==='Open'||terrain==='Lanes';
- const liveCounters=new Map();
- for(const [winner,loser,count] of pairs){
-  if(count<40||!available.some(b=>key(b.name)===key(winner)))continue;
-  liveCounters.set(key(loser),winner)
+ const liveCounters=new Map(),observed=new Map(),free=new Map(available.map(b=>[key(b.name),b]));
+ for(const row of pairs){
+  const [a,z]=row,w=key(a),l=key(z);
+  observed.set(w+'|'+l,1);observed.set(l+'|'+w,-1);
+  if(!free.has(w))continue;
+  const threat=free.get(w),value=strength40(row);
+  if(value>(liveCounters.get(l)?.value||0))liveCounters.set(l,{threat,value})
  }
+ const beats=(a,z)=>(observed.get(key(a.name)+'|'+key(z.name))??(edge(a,z,terrain)[0]>=3?1:0))>0;
+ const covered=f=>friends.some(ally=>beats(ally,f));
+ const lock=friends.length===2&&foes.length<3;
  const response=(set)=>available.some(b=>set.has(b.name));
- return {friends,foes,final,open,terrain,liveCounters,attackers:response(traits.jump),stoppers:response(traits.stop),tankBreakers:response(traits.pressure)}
+ return {friends,foes,final,open,terrain,liveCounters,covered,beats,lock,attackers:response(traits.jump),stoppers:response(traits.stop),tankBreakers:response(traits.pressure)}
 }
 function strategicFit(b,c,favor,risk){
  const {name,role}=b,{friends,foes,final,open,terrain}=c;
@@ -758,13 +815,17 @@ function strategicFit(b,c,favor,risk){
  if(foes.some(f=>f.role==='Artillery')&&wallBreak.has(name)&&terrain==='Walls')favor(1.6,'Can remove enemy cover');
  if(foes.length<3){
   const exposed=c.liveCounters.get(key(name));
-  if(exposed)risk(1.9,'Open map counter · '+exposed);
+  if(exposed){
+   const {threat,value}=exposed,shared=friends.some(x=>c.beats(threat,x)),protectedLane=c.covered(threat);
+   const cost=(c.lock?6:5)*value*(protectedLane?.4:shared?1.4:1);
+   risk(cost,'Open map counter · '+threat.name+(protectedLane?' · ally can answer':shared?' · also threatens an ally':''))
+  }
   const punish=(role==='Tank'&&c.tankBreakers)||(role==='Assassin'&&c.stoppers)||(fragile&&c.attackers&&!friends.some(peel));
   if(punish)risk(!foes.length?2.3:1.1,'Opponents can still draft a hard answer');
   if(!foes.length&&!exposed&&!punish&&(lane||safeMid.has(name))&&(peel(b)||reach(b)||control(b)))favor(1.8,'Flexible blind pick')
  }else if(final){
-  const positives=foes.filter(f=>edge(b,f,terrain)[0]>=3);
-  if(positives.length&&!foes.some(f=>edge(f,b,terrain)[0]>=3))favor(1.7,'Last pick punishes '+positives[0].name+' without a direct reply');
+  const positives=foes.filter(f=>c.beats(b,f)&&!c.covered(f));
+  if(positives.length&&!foes.some(f=>c.beats(f,b)))favor(1.7,'Last pick covers '+positives[0].name+' · no more enemy picks');
   if(role==='Artillery'&&terrain==='Walls'&&!foes.some(f=>traits.jump.has(f.name)||wallBreak.has(f.name)))favor(1.8,'Last pick · cover stays intact')
  }
 }
@@ -804,7 +865,7 @@ function assess({record,placements,ban,localBan,boost,hits,total,unsafe,loss,cus
  const n=record?.[1]||0,agree=!!(record&&record[2]>50||placements.some(x=>x.wr>50))&&!!(ban?localBan:boost);
  const complete=!total||hits===total;
  const supported=!!(n>=150||placements.length||hits||localBan||boost);
- const strong=agree&&n>=500&&complete&&(!isBand()||placements.length)&&fresh('ranked')&&timely(feed.ranked.checked,12)&&timely(ban?localBan?.checked:secondary()?.checked,48);
+ const strong=agree&&record?.[2]>50&&!placements.some(x=>x.wr<49)&&n>=500&&complete&&(!isBand()||placements.length)&&fresh('ranked')&&timely(feed.ranked.checked,12)&&timely(ban?localBan?.checked:secondary()?.checked,48);
  const level=custom||unsafe||loss||!supported||total&&!hits?'Low':strong?'High':'Medium';
  const notes=[];
  if(custom)notes.push('Imported · date unverified');
@@ -883,12 +944,15 @@ function analysis(all=false){
  if(state.mode==='Brawl Ball'&&['Gale','Frank','Bibi','Griff','Shelly','Jacky'].includes(name))favor(1.7,'Can disrupt a goal push');
  generic=false;
  const placements=bands.filter(x=>x.name===key(name));
- if(placements.length)favor(placements.reduce((n,x)=>n+x.value*(x.wr<=50?.35:1),0)*(ctx.final?.72:1),'Map top five · '+placements.map(x=>x.band+' '+x.wr+'%').join(', '));
+ // A placement is ordinal evidence. Do not reward a below-even rate or treat missing rows as losses.
+ const winning=placements.filter(x=>x.wr>50);
+ if(!ban&&winning.length>1&&winning.some(x=>x.band==='Masters to Pro')&&foes.length<2)favor(.8,'Strong across Ranked brackets');
+ if(winning.length)favor(winning.reduce((n,x)=>n+x.value,0)*(ctx.final?.65:1),'Map top five · '+winning.map(x=>x.band+' '+x.wr+'%').join(', '));
  if(ban){
-  if(!state.first&&placements.length>=2)favor(1.6,'Deny a cross-rank opener');
+  if(!state.first&&winning.length>=2)favor(1.6,'Deny a cross-rank opener');
   if(banned.filter(x=>x.role===role).length>=2&&!(plan&&edge(b,plan,terrain)[0]>=3))risk(1.15,'Two bans already cover this role');
-  if(plan&&state.first&&edge(b,plan,terrain)[0]>=3)favor(1,'Protect first pick');
-  if(plan&&!relevant.some(([w,l])=>key(w)===key(plan.name)&&key(l)===key(name))){const [value]=edge(b,plan,terrain);if(value)favor(value*1.55,'Threat to your planned '+plan.name)}
+  if(plan&&state.first&&ctx.beats(b,plan))favor(1,'Protect first pick');
+  if(plan&&!relevant.some(([w,l])=>[key(w),key(l)].includes(key(plan.name)))){const [value]=edge(b,plan,terrain);if(value)favor(value*1.55,'Threat to your planned '+plan.name)}
   if(!state.first){
    if(role==='Controller'||role==='Damage Dealer')favor(1.1,'Deny a flexible opener');
    if((terrain==='Open'&&traits.reach.has(name))||(terrain==='Walls'&&role==='Artillery'))favor(.9,'Deny early map control')
@@ -901,9 +965,9 @@ function analysis(all=false){
    const [v,reason]=edge(b,f,terrain),[danger]=edge(f,b,terrain);
    const observed=relevant.some(([a,z])=>key(a)===key(name)&&key(z)===key(f.name));
    const against=relevant.some(([a,z])=>key(a)===key(f.name)&&key(z)===key(name));
-   const covered=friends.some(x=>edge(x,f,terrain)[0]>=3);
+   const covered=ctx.covered(f);
    if(v&&!against&&!observed)favor((covered ? .42 : 1)*v/(1+.22*(foes.length-1)),reason+(covered?' · already covered':''));
-   if(danger>=3&&covered===false&&friends.some(x=>edge(f,x,terrain)[0]>=3))risk(1.4,'Shared weakness to '+f.name);
+   if(ctx.beats(f,b)&&!covered&&friends.some(x=>ctx.beats(f,x)))risk(1.4,'Shared weakness to '+f.name);
    if(danger&&!observed&&!against)risk(danger*.88,'Watch '+f.name)
   }
   if(friends.some(f=>f.role===role))risk(1.9,'Repeats a team role');
@@ -926,17 +990,25 @@ function analysis(all=false){
  const rivals=ban?(plan?[plan]:[]):foes;
  const seen=new Set();
  let loss=false;
- for(const [a,z,n] of relevant){
+ let support=0;
+ for(const row of relevant){
+ const [a,z,n]=row;
  const won=key(a)===key(name)&&rivals.some(f=>key(f.name)===key(z));
  const lost=key(z)===key(name)&&rivals.some(f=>key(f.name)===key(a));
  if(!won&&!lost)continue;
  const rival=key(won?z:a);
  if(seen.has(rival))continue;
  seen.add(rival);
- const scale=n/(n+65)*(isBand()?.82:1);
+ const scale=strength40(row),foe=rivals.find(f=>key(f.name)===rival);
+ const note=' · '+n+' battles · '+magnitude40(row)+' pp shift · all ranks';
  if(lost&&!ban)loss=true;
- if(won)favor((ctx.final?9:7)*scale,'Favorable vs '+z+' · '+n+' battles · all ranks');
- if(lost)risk((ban?4:8)*scale,(ban?'Your plan already beats ':'Unfavorable vs ')+a+' · '+n+' battles · all ranks')
+ if(won){
+  const covered=!ban&&ctx.covered(foe);
+  const points=(ctx.final?10:ban?8:8.5)*scale*(covered?.42:1);
+  const bonus=Math.min(points,Math.max(0,10-support));support+=bonus;
+  favor(bonus,'Favorable vs '+z+note+(covered?' · already covered':''))
+ }
+ if(lost)risk((ban?4:ctx.final?10:8)*scale,(ban?'Your plan already beats ':'Unfavorable vs ')+a+note)
  }
  if(weighted&&!ban&&friends.length===2){
  const trio=trioRows.find(([a])=>trioKey(a)===trioKey([...friends.map(x=>x.name),name]));
@@ -987,10 +1059,10 @@ $('coach').onclick=()=>{
  };
  panel('Draft review','<p>'+html(boardNotice())+'</p><button class="outline" id="open37">Draft performance</button><h3>Your team</h3>'+summary(6)+'<h3>Opponents</h3>'+summary(9)+'<p>Tap any slot on the board to compare replacements.</p><button class="primary" id="postGame">Log my result</button>');$('open37').onclick=()=>performancePanel();$('postGame').onclick=()=>{player();$('victory')?.scrollIntoView?.({block:'center'})};return
  }
- const list=analysis(),real=list.some(x=>x.rows.length);
+ const list=analysis(),real=list.some(x=>x.rows.length),partners=follow40(list);
  const planned=byId.get(state.plan);
  const lead=i<6&&planned?'Protecting '+html(planned.name)+' from suggested bans. ':i>=9?'From the opposing team’s perspective. ':'';
- panel(i<6?'Ban options':i<9?'Your pick options':'Opponent threats','<b>'+html(state.map)+' · '+html(label(i))+'</b><p>'+lead+'Tap to '+(i<6?'ban':i<9?'pick':'record a pick')+'. Based on draft rules'+(real?' and your CSV':canWeight()||tierSignals().length?' and Ranked samples':sampleOn()?' and a December sample':'')+'. Confidence rates the evidence.</p><details><summary>'+html(state.rank)+' · How to read confidence</summary><p>High needs two recent map sources, 500+ all-rank decisions and observed results against every known opponent. Medium has partial evidence. Low flags risk, missing matchups or limited data. Bracket sample sizes are unpublished. These labels do not predict your win rate.</p></details><div class="list">'+list.slice(0,8).map((x,n)=>'<button class="item" data-pick="'+x.b.id+'">'+face(x.b)+'<span><b>'+(n+1)+'. '+html(x.b.name)+'</b>'+sourceBadge(x)+evidenceLabel(x)+'<small>'+html(x.why.join(' · ')||x.b.role)+'</small>'+(x.risks.length?'<small class="risk">'+html(x.risks.join(' · '))+'</small>':'')+(x.rows.length?'<small>'+html(x.rows.map(r=>r.rank+' '+r.win_rate+'% ('+r.sample_size+')'+(r.counter?' vs '+r.counter:'')+(r.ally?' with '+r.ally:'')).join(' · '))+'</small>':'')+'</span>'+icon('plus')+'</button>').join('')+'</div>'+featuredCard()+banSource(i<6)+riskNotes(list,i)+'<p>Ties sort A–Z. CSV figures are raw win rates with sample sizes.</p>');
+ panel(i<6?'Ban options':i<9?'Your pick options':'Opponent threats',stage40(i)+'<b>'+html(state.map)+' · '+html(label(i))+'</b><p>'+lead+'Tap to '+(i<6?'ban':i<9?'pick':'record a pick')+'. Based on draft rules'+(real?' and your CSV':canWeight()||tierSignals().length?' and Ranked samples':sampleOn()?' and a December sample':'')+'. Confidence rates the evidence.</p><details><summary>'+html(state.rank)+' · How to read confidence</summary><p>High needs two recent map sources, 500+ all-rank decisions and observed results against every known opponent. Medium has partial evidence. Low flags risk, missing matchups or limited data. Bracket sample sizes are unpublished. Featured matchup shifts are percentage points relative to usual performance, not win probabilities. Other matchup advice is a tactical estimate. Confidence describes evidence quality.</p></details><div class="list">'+list.slice(0,8).map((x,n)=>'<button class="item" data-pick="'+x.b.id+'">'+face(x.b)+'<span><b>'+(n+1)+'. '+html(x.b.name)+'</b>'+sourceBadge(x)+evidenceLabel(x)+(partners.has(x.b.id)?'<small class="pair40">Next ally pick · '+html(partners.get(x.b.id))+'</small>':'')+'<small>'+html(x.why.join(' · ')||x.b.role)+'</small>'+(x.risks.length?'<small class="risk">'+html(x.risks.join(' · '))+'</small>':'')+(x.rows.length?'<small>'+html(x.rows.map(r=>r.rank+' '+r.win_rate+'% ('+r.sample_size+')'+(r.counter?' vs '+r.counter:'')+(r.ally?' with '+r.ally:'')).join(' · '))+'</small>':'')+'</span>'+icon('plus')+'</button>').join('')+'</div>'+featuredCard()+banSource(i<6)+riskNotes(list,i)+'<p>Ties sort A–Z. CSV figures are raw win rates with sample sizes.</p>');
  $('body').onclick=e=>{let t=e.target.closest('[data-pick]');if(t){assign(+t.dataset.pick);closePanel()}}
 };
 
@@ -1012,7 +1084,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.9 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V4.0 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
@@ -1078,8 +1150,8 @@ function rotation(){
 }
 const mapName=()=>{const n=Object.keys(mapRows()).find(x=>key(x)===key(state.map));if(!n)return;const slug=feed.details?.value[n]?.url.split('/maps/')[1]?.split('/')[0];return (slug?key(slug)===key(state.mode):!!snapshot())?n:undefined};
 const rawDetail=()=>feed.details?.checked===feed.ranked?.checked?feed.details?.value[mapName()]:null;
-const validPair=([a,b,n])=>!!key(a)&&!!key(b)&&key(a)!==key(b)&&n>0;
-function detail(){const d=rawDetail();return d?{...d,vs:(d.vs||[]).filter(validPair)}:undefined}
+const validPair=r=>Array.isArray(r)&&!!key(r[0])&&!!key(r[1])&&key(r[0])!==key(r[1])&&Number.isSafeInteger(r[2])&&r[2]>=40&&magnitude40(r)>0&&magnitude40(r)<=100;
+function detail(){const d=rawDetail();return d?{...d,vs:pairs40(d.vs)}:undefined}
 
 const records=()=>mapRows()[mapName()]||[];
 const banData=()=>Object.entries(feed.bans?.value||{}).sort((a,b)=>b[1]-a[1]);
@@ -1695,7 +1767,7 @@ function adjustments(b,c,ban,opp,plan,record,placements,external,user,favor,risk
  const id=key(b.name),art=b.role==='Artillery';
  const boost=external?.maps[current]?.find(([n])=>key(n)===id)?.[1];
  const contested=ban&&external&&Object.entries(external.bans).find(([n])=>key(n)===id)?.[1];
- const backed=record?.[1]>=150||placements.some(x=>x.band!=='Mythic');
+ const backed=record?.[1]>=150&&record[2]>50||placements.some(x=>x.band!=='Mythic'&&x.wr>50);
  if(boost)favor(Math.min(2.6,boost*.26)*(isBand()?.55:1),'Ninja · +'+boost+'% map advantage');
  if(contested)favor(Math.min(.75,contested/70),'Ninja · '+contested+'% banned overall');
  if(art){
@@ -1738,7 +1810,7 @@ function practice(i=0,choice=''){
 function counters(name='',all=false){
  const b=findB(name),terrain=terrainFor(currentMap());
  const data=fresh('ranked')&&feed.details?.checked===feed.ranked?.checked?Object.entries(feed.details?.value||{}):[];
- const rows=data.filter(([m])=>all||m===mapName()).flatMap(([m,d])=>d.vs.filter(validPair).map(pair=>[...pair,m]));
+ const rows=data.filter(([m])=>all||m===mapName()).flatMap(([m,d])=>pairs40(d.vs).map(pair=>[...pair,m]));
  function side(loss){
   const hits=rows.filter(r=>key(r[loss?1:0])===key(name)).sort((a,z)=>z[2]-a[2]);
   const known=new Set(rows.filter(r=>key(r[0])===key(name)||key(r[1])===key(name)).flatMap(r=>[key(r[0]),key(r[1])]));

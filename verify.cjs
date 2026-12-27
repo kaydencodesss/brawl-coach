@@ -140,6 +140,46 @@ for(const m of rotation()){
 }
 delete feed.ninja;state.rank='Blend';
 console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed');
+// Competitive engine regression cases. The feed supplies normalized winner-first rows.
+{
+ const old=JSON.stringify(state),saved=feed.details.value['Double Swoosh'].vs;
+ const one=['Amber','Ruby',80,'+22'],two=['Amber','Ruby',40,'−19'];
+ assert.deepEqual(pairs40([two,one,one]),[one]);
+ assert.equal(pairs40([one,['Ruby','Amber',100,'+20']]).length,0);
+ for(const row of [null,[],['a','b',39,'+30'],['a','b',60,'NaN'],['a','b',60,'+120']])assert(!validPair(row));
+ assert(strength40(one)>strength40(two));
+ assert(strength40(one)>strength40(['Amber','Ruby',80,'+10']));
+ feed.details.value['Double Swoosh'].vs=[one,two];
+ const draft=(a=[],b=[],i=6)=>replay('Gem Grab','Double Swoosh',a,b,i);
+ state.first=true;state.plan=null;
+ const first=rated(draft(),'Ruby');
+ assert(first.risks.some(x=>x.includes('Open map counter · Amber')));
+ assert.equal(reply40(6).title,'Blind opener');
+ state.slots[0]=findB('Amber').id;
+ assert(!rated(analysis(),'Ruby').risks.some(x=>x.includes('Open map counter')));
+ assert.equal(follow40(analysis()).size,0);
+ state.first=false;
+ const single=draft([],['Ruby']),favorable=rated(single,'Amber');
+ assert.equal(favorable.why.filter(x=>x.startsWith('Favorable vs')).length,1);
+ assert(favorable.why.some(x=>x.includes('22 pp shift')));
+ assert.equal(reply40(6).title,'Back-to-back picks');
+ const before=JSON.stringify(state),partners=follow40(single);
+ assert.equal(before,JSON.stringify(state));
+ assert(partners.size>0);
+ for(const [id,name] of partners){
+  assert.notEqual(id,findB(name).id);assert.notEqual(name,'Ruby')
+ }
+ $('coach').onclick();assert($('body').innerHTML.includes('Next ally pick'));closePanel();
+ const lose=rated(draft([],['Amber']),'Ruby');
+ assert.equal(lose.evidence.level,'Low');assert(lose.risks.some(x=>x.startsWith('Unfavorable vs')));
+ draft(['Bo','Colt'],['Ruby','Piper','Gus'],8);
+ assert.equal(reply40(8).title,'Final pick');assert.equal(follow40(analysis()).size,0);
+ state.first=true;draft(['Bo','Colt'],['Ruby','Piper'],8);
+ assert.equal(reply40(8).title,'Team lock');
+ state.rank='Diamond';assert(!rated(draft([],['Ruby']),'Amber').why.some(x=>x.startsWith('Favorable vs')));
+ feed.details.value['Double Swoosh'].vs=saved;Object.assign(state,JSON.parse(old));
+ console.log('V4.0 counter direction, duplicates, exclusions, timing and consecutive ally previews passed')
+}
 // Synthetic outcomes only. No scores or records are injected into a shipped profile.
 {
  const now=Date.now(),a=findB('Spike').id,b=findB('Colt').id,c=findB('Nita').id,d=findB('Carl').id;
@@ -173,7 +213,7 @@ console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed')
  for(const i of order())assign(findB(actors[i-6]).id,i);
  const p=storedPlayer('PYY');assert.equal(p.boards.length,1);
  const snap=p.boards[0],start=snap.t;
- assert.equal(snap.choices.length,3);assert.deepEqual(snap.choices[0].top,firstThree);assert.equal(snap.choices[0].v,"3.9");assert.deepEqual(snap.choices[0].noForm,firstThree);
+ assert.equal(snap.choices.length,3);assert.deepEqual(snap.choices[0].top,firstThree);assert.equal(snap.choices[0].v,"4.0");assert.deepEqual(snap.choices[0].noForm,firstThree);
  assert.deepEqual(snap.choices.map(x=>x.position),[1,4,5]);
  $('undo').onclick();assert.equal(storedPlayer('PYY').boards.length,0);
  assign(findB('Nita').id);$('reset').onclick();

@@ -530,3 +530,8 @@ dialog .line .square{width:38px;height:38px}
 .outcome39 meter::-moz-meter-bar{background:#b992ff}
 .outcome39 .stat,.review37 .stat{flex-wrap:wrap;gap:4px}
 @media(max-width:355px){.filters39{grid-template-columns:1fr}}
+.stage40{display:grid;gap:4px;padding:12px 14px;border:1px solid #624294;border-left:3px solid #bf94ff;background:linear-gradient(100deg,#321e50,#1a1429);margin:6px 0 14px;border-radius:9px}
+.stage40 strong{font:700 24px/1.1 BC,sans-serif;text-transform:uppercase;color:white}
+.stage40 small{color:#dfc8ff;font-size:12px}
+.stage40 span{font-size:14px;color:#f1edf8;line-height:1.4}
+.item .pair40{color:#dfbeff;font-weight:700;margin:5px 0}
