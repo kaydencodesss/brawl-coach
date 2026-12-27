@@ -170,6 +170,14 @@ console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed')
   assert.notEqual(id,findB(name).id);assert.notEqual(name,'Ruby')
  }
  $('coach').onclick();assert($('body').innerHTML.includes('Next ally pick'));closePanel();
+ const testList=replay('Knockout',"Belle's Rock",[],['Mr. P'],6);
+ const thrower=rated(testList,'Grom');assert(thrower.diveGap);
+ const backup=follow40([thrower]).get(thrower.b.id);
+ assert(!backup||traits.stop.has(backup));
+ const duo=replay('Knockout',"Belle's Rock",['Grom'],['Mr. P'],7);
+ assert(rated(duo,'Amber').diveGap);
+ assert(!rated(duo,'Gale').diveGap);
+ assert(rated(duo,'Gale').why.some(x=>x.includes('Protects your thrower')));
  const lose=rated(draft([],['Amber']),'Ruby');
  assert.equal(lose.evidence.level,'Low');assert(lose.risks.some(x=>x.startsWith('Unfavorable vs')));
  draft(['Bo','Colt'],['Ruby','Piper','Gus'],8);

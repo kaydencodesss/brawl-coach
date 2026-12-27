@@ -760,7 +760,7 @@ function follow40(list){
   for(const x of list.slice(0,3)){
    if(x.unsafe)continue;
    state.slots[i]=x.b.id;state.target=j;
-   const partner=analysis().find(y=>!y.unsafe);
+   const partner=analysis().slice(0,8).find(y=>!y.unsafe&&!y.diveGap&&!y.loss);
    if(partner)out.set(x.b.id,partner.b.name)
   }
  }finally{state.target=i;state.slots[i]=null}
@@ -1017,16 +1017,23 @@ function analysis(all=false){
  adjustments(b,ctx,ban,opp,plan,record,placements,external,user,favor,risk,current);
  const localRate=localRates.get(key(name));
  if(localRate)favor(Math.min(6,localRate/9),'Ninja · '+localRate+'% banned here · all ranks');
+ // Do not complete a vulnerable thrower pair while an opposing dive is still possible.
+ const exposedAlly=!ban&&foes.length<3&&ctx.attackers&&friends.some(f=>f.role==='Artillery')&&!friends.some(f=>traits.stop.has(f.name));
+ const diveGap=!ban&&foes.length<3&&ctx.attackers&&(exposedAlly||role==='Artillery'&&!friends.some(f=>traits.stop.has(f.name)))&&!traits.stop.has(name);
+ if(exposedAlly){
+  if(traits.stop.has(name)&&!loss)favor(3.5,'Protects your thrower from a dive');
+  else if(diveGap)risk(ctx.lock?6:3,'Thrower still needs dive protection')
+ }
  const unsafe=!ban&&guardrails(b,ctx,record,placements,risk);
  const signal=!ban&&!opp&&user.enabled?formSignal(user,b.id,foes):null;
- const evidence=assess({record,placements,ban,localBan:localRate?local:null,boost:why.some(s=>s.startsWith('Ninja · +')),hits:seen.size,total:rivals.length,unsafe,loss:loss||(!ban&&risks.some(r=>/Dive picks|Unfavorable|Weak recent|Missing |No teammate|still draft a hard|Open map counter/.test(r))),custom:info.rows.length});
+ const evidence=assess({record,placements,ban,localBan:localRate?local:null,boost:why.some(s=>s.startsWith('Ninja · +')),hits:seen.size,total:rivals.length,unsafe,loss:loss||diveGap||(!ban&&risks.some(r=>/Dive picks|Unfavorable|Weak recent|Missing |No teammate|still draft a hard|Open map counter/.test(r))),custom:info.rows.length});
  const beforeForm=score;
  const personalDelta=signal&&!unsafe&&(!loss||signal.delta<0)?signal.delta:0;
  if(personalDelta)(personalDelta>0?favor:risk)(Math.abs(personalDelta),signal.text);
  if(pos>=0)why.push(role+' for '+state.mode);
  const primary=!!(seen.size||record||freq||placements.length||why.some(s=>/^(Favorable vs |Trio )/.test(s))||risks.some(s=>/^(Unfavorable vs |Open map counter)/.test(s)));
  const extra=why.some(s=>s.startsWith('Ninja ·'));
- return {b,why,risks,score,beforeForm,primary,extra,evidence,unsafe,personalDelta,...info}
+ return {b,why,risks,score,beforeForm,primary,extra,evidence,unsafe,diveGap,loss,personalDelta,...info}
  }).sort((a,b)=>Number(a.unsafe)-Number(b.unsafe)||b.score-a.score||a.b.name.localeCompare(b.b.name))
 }
 function riskNotes(list,i){
@@ -1084,7 +1091,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V4.0 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V4.0.1 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
