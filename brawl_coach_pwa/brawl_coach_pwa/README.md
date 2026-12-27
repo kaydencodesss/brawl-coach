@@ -1,6 +1,15 @@
-# Brawl Coach 3.7
+# Brawl Coach 3.8
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
+
+## V3.8 personal picks
+
+Player → Personal picks enables local adjustments for the selected player. Choose one source at a time. Synced is the default. Imported results and self-reported tagged decisions require explicit selection. No new player results are shared with the repository. Switch to guest to leave a profile without removing it.
+
+- Sync battles only checks recent results independently of profile availability. A profile timestamp can be in seconds, milliseconds or ISO format. A missing or old timestamp never activates power-level scoring. A historical profile can be displayed separately from new battle results. The time of retrieval is distinct from the newest battle.
+- Synced and imported results require Ranked mode, a matching player and a complete lineup. Excluded and unresolved drafts stay out of personal fit. Repeats with the same map and lineups within 20 minutes are grouped. A linked game takes precedence over repeated rounds of its draft. Manual entries require an identified draft and pick.
+- The most recent 28 days qualify. Coach considers up to 50 wins or losses for a single brawler. Minimum counts are 5 on this map, 6 against a specific current opponent in the mode, 8 in the mode or 12 overall. The first qualifying context is used once. A result loses half its weight every 14 days. Twelve neutral observations reduce the impact of small samples.
+- A personal adjustment is bounded by 1.5 fit points for synced results, 1 point for imports and 0.65 for manual records. It cannot raise evidence confidence or promote an unsafe pick. Power levels use a separate 24-hour check. Results never change ban scores or draft predictions for opponents. These are heuristic weights, with no established win-rate improvement.
 
 ## V3.7 draft performance
 
@@ -95,4 +104,4 @@ Coach shows whether a suggestion used a CSV row, BrawlZone data, Brawl Time Ninj
 - Open Coach to see evidence, risks and team needs. Blind picks put less weight on generic class bonuses. The final pick prioritizes observed counters and missing objectives. Double throwers, tanks into two tank answers, unprotected artillery into dive, and teams missing Heist damage or open-lane range move behind viable alternatives. These checks are tactical estimates.
 - High confidence requires two recent map signals, at least 500 all-rank decisions and direct evidence for every known opponent or protected pick. Medium indicates partial evidence. Low includes unsupported or risky choices. No confidence label estimates the probability of winning. Manual results in Player remain separated from synced battles.
 - BrawlZone supplies Ranked map lists, sampled matchup direction, trios and Mythic+ bans with a 24-hour limit including reported lag. Brawl Time Ninja supplies Ranked map advantage and bans for up to 72 hours from each page date. GitHub attempts updates every six hours. Partial data is normal when a request fails. Brawlify provides catalog data. Supercell posts and historical practice scenarios are references and do not give picks a score.
-- Profile sync preserves prior history when battles are missing. Retry within five minutes after a partial sync to query just the log. Opt-in personal scoring uses up to 50 tracked Ranked decisions per brawler in 14 days after 10 decisions, otherwise manual decisions under the same limits. A date supplied by the provider must be recent for personalization. Never put credentials in this static site.
+- Profile sync preserves prior history when battles are missing. Retry within five minutes after a partial sync to query just the log. Personal scoring now uses the V3.8 rules above. Never put credentials in this static site.

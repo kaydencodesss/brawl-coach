@@ -115,7 +115,7 @@ function pickHistory(){
 function captureDecision(i,id){
  const options=analysis(),chosen=options.find(x=>x.b.id===id);
  if(!chosen)return null;
- return {v:'3.7',before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
+ return {v:'3.8',personalDelta:chosen.personalDelta,before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
   position:order().indexOf(i)+1,rank:state.rank,level:chosen.evidence.level,
   basis:chosen.rows.length?'CSV':chosen.extra&&chosen.primary?'Two sources':chosen.primary?'BrawlZone':chosen.extra?'Ninja':'Tactical',
   reason:chosen.why[0]||chosen.b.role,risk:chosen.risks.at(-1)||'',at:Date.now()}
@@ -131,7 +131,7 @@ function registerBoard(){
  const p=storedPlayer(run.owner);
  const boards=p.boards||[],old=boards.find(d=>d.id===run.id);
  if(old?.dismissed||old?.locked||old&&matchBoards(p).links.some(g=>g.boardId===old.id))return;
- const choices=pickHistory().filter(d=>d.v==='3.7');
+ const choices=pickHistory().filter(d=>['3.7','3.8'].includes(d.v));
  const complete=state.slots.slice(6).every(Boolean)&&choices.length===3;
  if(!old&&!complete)return;
  const rest=boards.filter(d=>d.id!==run.id);
@@ -166,16 +166,22 @@ function battleBoard(item,id){
 }
 function matchBoards(p){
  if(!p.boards?.length)return {links:[],waiting:[]};
- const games=trackedRanked(p.games).filter(g=>g.board&&g.origin&&Number.isFinite(battleTimeMs(g.t)));
+ const index=new Map();
+ for(const g of trackedRanked(p.games)){
+  if(!g.board||!g.origin)continue;
+  const group=[key(g.map),g.board.mode,g.board.allies,g.board.enemies].join('|');
+  if(!index.has(group))index.set(group,[]);
+  index.get(group).push(g)
+ }
  const drafts=(p.boards||[]).filter(d=>!d.dismissed);
  const taken=new Set(drafts.map(d=>d.locked).filter(Boolean));
  const links=[],waiting=[],counts=new Map();
  const rows=drafts.map(d=>{
-  const hits=games.filter(g=>{
+  const group=[key(d.map),key(d.mode),sideKey(d.allies),sideKey(d.enemies)].join('|');
+  const hits=(index.get(group)||[]).filter(g=>{
    const t=battleTimeMs(g.t);
    return t>=Math.floor(d.t/1000)*1000&&t<=d.t+20*60000&&t<=Date.now()&&
-    key(g.map)===key(d.map)&&g.board.mode===key(d.mode)&&g.board.allies===sideKey(d.allies)&&
-    g.board.enemies===sideKey(d.enemies)&&d.choices.some(x=>x.id===g.board.id)
+    d.choices.some(x=>x.id===g.board.id)
   });
   for(const g of hits)counts.set(g.t,(counts.get(g.t)||0)+1);
   return {d,hits}
@@ -202,11 +208,11 @@ function matchSummary(p){
  return p.boards?.length?' Draft performance · '+links.length+' linked'+(reviews?' · '+reviews+' need review':'')+'.':''
 }
 function reportRows(rows){
- const tagged=rows.filter(g=>g.pick?.v==='3.7');
+ const tagged=rows.filter(g=>['3.7','3.8'].includes(g.pick?.v));
  const top=g=>g.pick.top.includes(g.pick.id);
  const group=(name,fn)=>{const items=tagged.filter(fn);return line(name,items.length?totals(items):'—')};
  const split=fn=>[...new Set(tagged.map(fn))].map(k=>group(html(k),g=>fn(g)===k)).join('');
- return '<section class="results37"><small>V3.7 · '+tagged.length+(tagged.length===1?' recorded pick':' recorded picks')+'</small><h3>'+html(totals(tagged))+'</h3>'+
+ return '<section class="results37"><small>V3.7–3.8 · '+tagged.length+(tagged.length===1?' recorded pick':' recorded picks')+'</small><h3>'+html(totals(tagged))+'</h3>'+
  group('First suggestion',g=>g.pick.top[0]===g.pick.id)+group('Any top 3',top)+group('Outside top 3',g=>!top(g))+
  '<p>First suggestions are included in the top three. Draws count separately. '+(tagged.length<20?'Small sample. ':'')+'These results cannot show that a pick caused a win.</p></section>'+
  (tagged.length?'<details><summary>Pick order &amp; evidence</summary>'+group('First pick',g=>g.pick.position===1)+group('Picks 2–5',g=>g.pick.position>1&&g.pick.position<6)+group('Last pick',g=>g.pick.position===6)+split(g=>g.pick.level+' confidence')+split(g=>g.pick.rank+' setting')+'</details>'+
@@ -216,12 +222,12 @@ function reportRows(rows){
   return '<details class="review37"><summary>'+html(b?.name||'Unknown')+' · '+html(g.map)+' · '+html(g.r)+'</summary>'+
   '<small>'+dateLabel(g.t)+' · Pick '+x.position+' · '+html(x.rank)+' · '+(g.confirmed?'User linked':html(g.origin||'Manual'))+'</small>'+
   '<p>Top 3 · '+html(x.top.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p><p>'+html(x.level+' confidence · '+x.basis+' · '+x.reason)+'</p>'+
-  (x.risk?'<p class="risk">'+html(x.risk)+'</p>':'')+(g.boardId?'<button class="outline" data-hide37="'+html(g.boardId)+'">Exclude this draft</button>':'')+'</details>'
+  (x.personalDelta?'<p>Personal fit · '+(x.personalDelta>0?'+':'')+html(x.personalDelta)+'</p>':'')+(x.risk?'<p class="risk">'+html(x.risk)+'</p>':'')+(g.boardId?'<button class="outline" data-hide37="'+html(g.boardId)+'">Exclude this draft</button>':'')+'</details>'
  }).join('')||'<p>Enter all six picks in order with a saved tag, then sync or import the battle log. You can also tag your own result under Player.</p>')
 }
 function performancePanel(source='',scope='All time'){
  const tag=read('bc3tag',''),p=storedPlayer(tag),{links,waiting}=matchBoards(p);
- const manual=p.manual.filter(g=>g.pick?.v==='3.7');
+ const manual=p.manual.filter(g=>['3.7','3.8'].includes(g.pick?.v));
  source=source||(links.some(x=>x.origin==='Synced')?'Synced':links.length?'Imported':manual.length||!tag?'Manual':'Synced');
  const pool=source==='Manual'?manual:links.filter(x=>x.origin===source);
  const rows=pool.filter(x=>scope==='All time'||(scope==='This map'?key(x.map)===key(state.map):x.t>=Date.now()-7*864e5));
@@ -259,7 +265,7 @@ function performancePanel(source='',scope='All time'){
 $('performance37').onclick=()=>performancePanel();
 
 function resultPanel(log){
- const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7'].includes(g.pick?.v));
+ const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7','3.8'].includes(g.pick?.v));
  const top=scored.filter(g=>g.pick.top.includes(g.pick.id)),other=scored.filter(g=>!g.pick.top.includes(g.pick.id));
  const choices=state.session&&state.session.owner!==read('bc3tag','')?[]:pickHistory();
  return (choices.length?'<label>Your brawler<select id="played"><option value="">Log without a pick</option>'+choices.map(d=>'<option value="'+d.id+'">'+html(byId.get(d.id)?.name)+' · '+(d.top.includes(d.id)?'Top 3':'Outside top 3')+'</option>').join('')+'</select></label>':'<p>Enter picks in draft order to compare results.</p>')+
@@ -696,7 +702,7 @@ function strategicFit(b,c,favor,risk){
 // V3.7. A published list is truncated. Missing entries carry zero evidence.
 const isBand=()=>['Mythic','Legendary','Masters'].includes(state.rank);
 function timely(t,hours){
- const age=Date.now()-Date.parse(t);
+ const age=Date.now()-(typeof t==='number'?t:Date.parse(t));
  return age>=-300000&&age<hours*36e5
 }
 function mapBans(m=mapName()||snapshot()?.name){
@@ -760,7 +766,7 @@ function analysis(all=false){
  const team=start=>state.slots.map((id,i)=>i===index?null:byId.get(id)).slice(start,start+3).filter(Boolean);
  const friends=team(opp?9:6),foes=team(opp?6:9),m=currentMap(),data=samples(),terrain=terrainFor(m);
  const weighted=canWeight(),trioRows=weighted?detail()?.trios||[]:[],rates=weighted?records():[],pairs=weighted?detail()?.vs||[]:[],bans=weight&&ban&&!data.size&&fresh('bans')&&state.rank==='Blend'?banData():[];
- const external=weight&&state.rank!=='Diamond'&&!data.size&&(mapName()||snapshot())?secondary()?.value:null,user=personal();
+ const external=weight&&state.rank!=='Diamond'&&!data.size&&(mapName()||snapshot())?secondary()?.value:null,user=ban||opp?{enabled:false}:personal();
  const current=mapName()||snapshot()?.name;
  const local=ban&&weight&&!data.size&&state.rank!=='Diamond'?mapBans(current):null;
  const localRates=new Map(Object.entries(local?.bans||{}).map(([name,v])=>[key(name),v]));
@@ -871,11 +877,14 @@ function analysis(all=false){
  const localRate=localRates.get(key(name));
  if(localRate)favor(Math.min(6,localRate/9),'Ninja · '+localRate+'% banned here · all ranks');
  const unsafe=!ban&&guardrails(b,ctx,record,placements,risk);
+ const signal=!ban&&!opp&&user.enabled?formSignal(user,b.id,foes):null;
  const evidence=assess({record,placements,ban,localBan:localRate?local:null,boost:why.some(s=>s.startsWith('Ninja · +')),hits:seen.size,total:rivals.length,unsafe,loss:loss||(!ban&&risks.some(r=>/Dive picks|Unfavorable|Weak recent|Missing |No teammate|still draft a hard|Open map counter/.test(r))),custom:info.rows.length});
+ const personalDelta=signal&&!unsafe&&(!loss||signal.delta<0)?signal.delta:0;
+ if(personalDelta)(personalDelta>0?favor:risk)(Math.abs(personalDelta),signal.text);
  if(pos>=0)why.push(role+' for '+state.mode);
  const primary=!!(seen.size||record||freq||placements.length||why.some(s=>/^(Favorable vs |Trio )/.test(s))||risks.some(s=>/^(Unfavorable vs |Open map counter)/.test(s)));
  const extra=why.some(s=>s.startsWith('Ninja ·'));
- return {b,why,risks,score,primary,extra,evidence,unsafe,...info}
+ return {b,why,risks,score,primary,extra,evidence,unsafe,personalDelta,...info}
  }).sort((a,b)=>Number(a.unsafe)-Number(b.unsafe)||b.score-a.score||a.b.name.localeCompare(b.b.name))
 }
 function riskNotes(list,i){
@@ -933,7 +942,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.7 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.8 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
@@ -1029,7 +1038,7 @@ $('health').onclick=()=>{
  const ds=Object.values(feed.details?.value||{});
  lab('Data status',box(($('health').dataset.ok==='yes'?'Recent checks':'Partial coverage')+' · '+(offline?'Feed unreachable':'Last run '+dateLabel(feed.attempt)))+
  line('Ninja collection',feed.ninja?.fetched===feed.attempt&&feed.attempt?'Checked this run':feed.ninja?.fetched?'Cached · '+dateLabel(feed.ninja.fetched):'No recent check')+
- line('Current map ban tables',rotation().filter(m=>mapBans(m.name)).length+' / '+rotation().length)+line('Brawl Time Ninja',secondary()?(secondary()===ninjaSeed?'Bundled · ':'Updated · ')+secondary().checked.slice(0,10):'Unavailable or expired')+line('Map bans fetched this run',rotation().filter(m=>feed.attempt&&mapBans(m.name)?.fetched===feed.attempt).length+' / '+rotation().length)+show('ranked','Ranked · '+Object.keys(mapRows()).length+' maps')+show('details','Matchups & trios')+show('bans','Mythic+ bans')+show('news','Official posts')+line('Ability catalog',(optionsCatalog().source||'Catalog')+' · '+Object.keys(optionsCatalog().value||{}).length+' brawlers · '+dateLabel(optionsCatalog().checked))+
+ line('Current map ban tables',rotation().filter(m=>mapBans(m.name)).length+' / '+rotation().length)+line('Brawl Time Ninja',secondary()?(secondary()===ninjaSeed?'Bundled · ':feed.ninja?.fetched===feed.attempt?'Fetched · ':'Cached · ')+secondary().checked.slice(0,10):'Unavailable or expired')+line('Map bans fetched this run',rotation().filter(m=>feed.attempt&&mapBans(m.name)?.fetched===feed.attempt).length+' / '+rotation().length)+show('ranked','Ranked · '+Object.keys(mapRows()).length+' maps')+show('details','Matchups & trios')+show('bans','Mythic+ bans')+show('news','Official posts')+line('Ability catalog',(optionsCatalog().source||'Catalog')+' · '+Object.keys(optionsCatalog().value||{}).length+' brawlers · '+dateLabel(optionsCatalog().checked))+
  ['maps','brawlers'].map(k=>line('Catalog · '+k,dateLabel(read('bc3'+k,0)))).join('')+
  '<p>'+ds.reduce((n,d)=>n+d.vs.length,0)+' matchup results · '+ds.reduce((n,d)=>n+d.trios.length,0)+' trio records. Season '+html(feed.ranked?.value.season||'unknown')+'. Source sample age at check · '+html(feed.ranked?.value.age||'unknown')+'. '+Object.values(feed.details?.value||{}).reduce((n,d)=>n+Object.keys(d.ranks||{}).length,0)+' high-rank lists. Rank rules need manual review.</p><p>GitHub checks every 6 hours. The header shows the last Ranked check when all checks are recent. A missing or bundled source shows partial coverage. Coach uses BrawlZone for up to 24 hours and Ninja for up to 72 hours. Samples can lag.</p><button class="outline" id="again">Reload feeds</button><p>'+link('https://brawlzone.net/about','BrawlZone methodology')+' · '+link(ninjaLink,'Brawl Time Ninja')+' · '+link('https://brawlify.com','Brawlify')+' · '+link('https://supercell.com/brawlstars/en/blog/','Supercell')+'</p>');
  $('again').onclick=async()=>{$('again').textContent='Checking…';await Promise.all([refreshFeed(),sync('brawlers'),sync('maps')]);if(modal.open&&$('title').textContent==='Data status')$('health').onclick()}
@@ -1174,7 +1183,7 @@ function showCooldown(){
  const btn=$('lookup');
  if(!btn||pending)return;
  const wait=retryAt-Date.now();
- btn.disabled=wait>0;
+ btn.disabled=wait>0;if($('log38'))$('log38').disabled=wait>0;
  btn.textContent=wait>0?'Sync temporarily paused':'Sync profile & recent matches';
  if(wait>0){
   const hint=$('rateHint');
@@ -1235,7 +1244,7 @@ function lookupError(status,retry){
   save('bc3retry',retryAt);
   return cooldownText()
  }
- if(status===404)return 'No record found. Check the player tag, including the last character.';
+ if(status===404)return 'No record found. Check the tag or try Sync battles only. The provider may lack this profile.';
  if(status===400||status===422)return 'Tag rejected. Copy your player tag from the in-game profile.';
  if(status===401||status===403)return 'Lookup access denied. Use the public profile link or try later.';
  if(status>=500)return 'Lookup is temporarily unavailable. Try again later.';
@@ -1259,7 +1268,7 @@ async function playerRequest(id,path=''){
     throw Error(controller.signal.aborted?'Lookup timed out. Try again.':'Cannot reach BrawlTools. Use the import menu below.')
    }
    if(direct&&[502,503,504].includes(r.status)&&!r.headers?.get('Retry-After'))continue;
-   if(!r.ok)throw Error(lookupError(r.status,r.headers?.get('Retry-After')));
+   if(!r.ok)throw Object.assign(Error(lookupError(r.status,r.headers?.get('Retry-After'))),{status:r.status});
    try{return await r.json()}catch{throw Error('Incomplete response. Try again later.')}
   }finally{clearTimeout(timer)}
  }
@@ -1315,59 +1324,75 @@ function sourceLinks(){
 }
 
 function storedPlayer(tag){return read('player3_'+tag,{manual:[],games:[],history:[]})}
-async function resolvePlayer(){
+async function resolvePlayer(battlesOnly=false){
  if(pending||Date.now()<retryAt)return;
  const id=cleanTag($('tag').value);
- if(!/^[0289PYLQGRJCUV]{3,14}$/.test(id)){$('result').textContent='Use a player tag like #2PP or an official player link. Names and club links do not work.';return}
+ if(!/^[0289PYLQGRJCUV]{3,14}$/.test(id)){$('result').textContent='Enter your player tag or official profile link.';return}
  const generation=++syncSeq;
  pending=id;
- $('result').textContent='Checking #'+id+'…';$('lookup').disabled=true;$('tag').disabled=true;
- let message='',ok=false;
+ $('result').textContent='Checking #'+id+'…';$('lookup').disabled=$('log38').disabled=$('tag').disabled=true;
+ let msg='',active=false,phase='Profile';
+ function persist(p){
+  localStorage.setItem('player3_'+id,JSON.stringify(p));
+  localStorage.setItem('bc3tag',JSON.stringify(id));active=true
+ }
  try{
-  const saved=storedPlayer(id);
-  const age=Date.now()-saved.checked;
-  if(saved.origin==='Synced'&&saved.info?.tag==='#'+id&&!saved.awaitingLog&&saved.logOrigin==='Synced'&&age>=0&&age<30000&&Date.now()>=saved.logged&&Date.now()-saved.logged<30000){
-   localStorage.setItem('bc3tag',JSON.stringify(id));ok=true;
-   message='Already synced within 30 seconds. Showing saved results.';return
+  let p=storedPlayer(id);
+  const age=Date.now()-p.checked;
+  const matching=p.info?.tag==='#'+id;
+  const reuse=matching&&p.origin==='Synced'&&age>=0&&age<30000;
+  const resume=matching&&p.origin==='Synced'&&p.awaitingLog&&age>=0&&age<300000;
+  if(!battlesOnly&&!resume&&!reuse){
+   const raw=await playerRequest(id);
+   if(syncSeq!==generation)return;
+   const profile=profileData(raw,id),stamp=sourceTime(raw);
+   p=storedPlayer(id);
+   const recent=stamp&&timely(stamp,24);
+   if(p.info&&(!recent||p.sourceTime>stamp)){
+    msg='Provider record is old or undated. Saved profile kept. ';
+   }else{
+    p.info=profile;p.origin=recent?'Synced':stamp?'Older snapshot':'Undated snapshot';
+    p.sourceTime=stamp;p.checked=Date.now();p.awaitingLog=true;
+    if(recent&&p.history.at(-1)?.[1]!==profile.trophies)p.history.push([stamp,profile.trophies]);
+    msg=recent?'Profile synced. ':'Profile date is old or unavailable. Power levels disabled. ';
+   }
+   persist(p)
+  }else if(!battlesOnly){
+   persist(p);msg='Using recent profile. '
   }
-  const resume=saved.origin==='Synced'&&saved.info?.tag==='#'+id&&saved.awaitingLog&&age>=0&&age<5*60e3;
-  if(resume){
-   localStorage.setItem('bc3tag',JSON.stringify(id));ok=true;
-   message='Using recent profile. '
-  }else{
-  const raw=await playerRequest(id),profile=profileData(raw,id);
-  if(syncSeq!==generation)return;
-  const p=storedPlayer(id);
-  const stamp=sourceTime(raw);
-  if(stamp&&(!timely(stamp,24)||p.origin==='Synced'&&p.sourceTime>stamp))throw Error('Provider profile is outdated. Saved data kept.');
-  p.info=profile;p.sourceTime=stamp;p.origin='Synced';p.checked=Date.now();p.awaitingLog=true;
-  if(p.history.at(-1)?.[1]!==profile.trophies)p.history.push([p.checked,profile.trophies]);
-  localStorage.setItem('player3_'+id,JSON.stringify(p));localStorage.setItem('bc3tag',JSON.stringify(id));ok=true;
-  message='Profile synced. ';
+  phase='Battle log';
+  if(p.logOrigin==='Synced'&&Date.now()>=p.logged&&Date.now()-p.logged<30000&&(battlesOnly||reuse)&&!p.awaitingLog){
+   persist(p);msg+='Battle log checked within 30 seconds. Showing saved results.';return
   }
-  if($('result'))$('result').textContent=message+'Checking recent battles…';
-  const items=normalizeGames(await playerRequest(id,'/battlelog'),id);
+  if($('result'))$('result').textContent=msg+'Checking recent battles…';
+  const raw=await playerRequest(id,'/battlelog');
   if(syncSeq!==generation)return;
-  if(!items.length){message+='No recent battles returned. Saved history kept.';return}
-  if(!items.some(g=>['victory','defeat','draw'].includes(g.battle.result))){message+='No scored results returned. Saved history kept.';return}
+  const items=normalizeGames(raw,id);
+  if(!items.some(g=>['victory','defeat','draw'].includes(g.battle.result))){
+   msg+=items.length?'No scored results returned. Saved history kept.':'No battles returned. Saved history kept.';return
+  }
   const latest=storedPlayer(id),before=new Set(latest.games.map(g=>g.t));
-  latest.awaitingLog=false;latest.games=mergeLog(latest.games,items,id);latest.logged=Date.now();latest.logOrigin='Synced';
+  latest.games=mergeLog(latest.games,items,id);
+  latest.awaitingLog=false;latest.logged=Date.now();latest.logOrigin='Synced';
+  latest.logSourceTime=sourceTime(raw);
   const added=latest.games.filter(g=>!before.has(g.t)).length;
-  localStorage.setItem('player3_'+id,JSON.stringify(latest));
-  message+=(added?added+' new results tracked.':'No new win, loss or draw results.')+matchSummary(latest)
- }catch(e){message+=(ok?'Battle log · ':'#'+id+' · ')+e.message}
- finally{
+  persist(latest);
+  const newest=Math.max(...items.map(g=>battleTimeMs(g.battleTime)));
+  msg+=(added?added+' new results tracked.':'No new results.')+' Latest returned battle · '+dateLabel(newest)+'.'+matchSummary(latest)
+ }catch(e){
+  const detail=phase==='Battle log'&&e.status===404?'No battle history available for this tag. Saved results kept.':e.message;
+  msg+=phase+' · '+detail
+ }finally{
   if(generation===syncSeq){
    pending='';
-   if(ok){grid();featured()}
-   if(modal.open&&$('title').textContent==='Player tracker')player(Date.now()<retryAt?(ok?message.split('Battle log')[0]+'Battle history unchanged.':''):message,ok?'':id)
+   if(active){grid();featured()}
+   if(modal.open&&$('title').textContent==='Player tracker')player(msg,active?'':id)
   }
  }
 }
 function newestBattle(games){
- const m=String(games[0]?.t||'').match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
- if(!m)return '';
- return 'Newest battle '+dateLabel(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]))+' · '
+ const t=battleTimeMs(games[0]?.t);
+ return Number.isFinite(t)?'Newest battle '+dateLabel(t)+' · ':''
 }
 function totals(rows){
  let counts=['victory','defeat','draw'].map(r=>rows.filter(x=>x.r===r).length),[w,l,d]=counts;
@@ -1388,18 +1413,18 @@ function mergeLog(old,items,id,origin='Synced'){
 }
 function player(msg='',attempt=''){
  const tag=read('bc3tag',''),storage='player3_'+tag,p=read(storage,{manual:[],games:[],history:[]}),a=p.info;
- lab('Player tracker','<button class="wide perfLink" id="showReport37">'+icon('chart')+' Draft performance · '+matchBoards(p).links.length+' linked</button><label>Public player tag<input id="tag" maxlength="250" autocomplete="off" placeholder="#PLAYER" value="'+html(attempt?'#'+attempt:tag?'#'+tag:'')+'"></label><small>Sync sends your public tag to '+link('https://api.brawltools.net/docs','BrawlTools')+'. If the connection fails, '+link(lookupHost,'Brawl Coach Lookup')+' can forward the same tag. History stays on this device. Never enter login details.</small><button class="primary" id="lookup">Sync profile & recent matches</button><button class="outline" id="local37">Use tag locally without sync</button><p id="rateHint" role="status"></p><p id="result" role="status">'+html(msg)+'</p>'+
+ lab('Player tracker','<button class="wide perfLink" id="showReport37">'+icon('chart')+' Draft performance · '+matchBoards(p).links.length+' linked</button><button class="wide" id="picks38">Personal picks · '+(tag&&read('personal_'+tag,false)?'On':'Off')+'</button><label>Public player tag<input id="tag" maxlength="250" autocomplete="off" placeholder="#PLAYER" value="'+html(attempt?'#'+attempt:tag?'#'+tag:'')+'"></label><small>Sync sends your public tag to '+link('https://api.brawltools.net/docs','BrawlTools')+'. If the connection fails, '+link(lookupHost,'Brawl Coach Lookup')+' can forward the same tag. History stays on this device. Never enter login details.</small><button class="primary" id="lookup">Sync profile & recent matches</button><button class="outline" id="log38">Sync battles only</button><button class="outline" id="local37">Use tag locally without sync</button><p id="rateHint" role="status"></p><p id="result" role="status">'+html(msg)+'</p>'+
  (attempt?'<p>'+link('https://api.brawltools.net/player/'+attempt,'Check #'+attempt+' on BrawlTools')+'</p>'+(storedPlayer(attempt).info?'<button class="outline" id="cached">Open saved #'+attempt+'</button>':'')+'<small>Showing '+(tag?'#'+tag:'guest')+' below.</small>':'')+
  (attempt||Date.now()<retryAt?importPane().replace('<details','<details open'):importPane())+
  (tag?'<p>'+link('https://api.brawltools.net/player/'+tag,'View #'+tag+' on BrawlTools')+'</p>':'')+
- (a?box('<b>'+html(a.name)+'</b> · '+html(p.origin||'Saved')+' '+dateLabel(p.checked)+(p.sourceTime?'<br><small>Provider record · '+dateLabel(p.sourceTime)+'</small>':'')+line('Trophies',a.trophies)+line('Best',a.highestTrophies??'—')+line('Change since first record',a.trophies-(p.history[0]?.[1]??a.trophies)))+
+ (a?box('<b>'+html(a.name)+'</b> · '+html(p.origin==='Synced'&&(!p.sourceTime||!timely(p.sourceTime,24))?'Saved profile':p.origin||'Saved')+' · retrieved '+dateLabel(p.checked)+(p.sourceTime?'<br><small>Provider record · '+dateLabel(p.sourceTime)+'</small>':'')+line('Trophies',a.trophies)+line('Best',a.highestTrophies??'—')+line('Change since first record',a.trophies-(p.history[0]?.[1]??a.trophies)))+
  '<details><summary>Profile and brawler stats</summary>'+Object.entries(a).filter(([k,v])=>typeof v==='number'&&k!=='trophies').map(([k,v])=>line(html(k),v)).join('')+
  (a.brawlers||[]).map(b=>line(html(b.name)+' · Power '+html(b.power),b.trophies+' trophies')).join('')+'</details><details><summary>Trophy progress</summary>'+p.history.slice().reverse().map(([t,v])=>line(dateLabel(t),v)).join('')+'</details>':'')+
- (trackedRanked(p.games).length?'<h3>Tracked Ranked · '+trackedRanked(p.games).length+' results</h3>'+box(totals(trackedRanked(p.games)))+'<small>Only matches labeled Ranked, soloRanked or teamRanked by the provider.</small>':'')+
+ (trackedRanked(p.games).length?'<h3>Tracked Ranked · '+trackedRanked(p.games).length+' results</h3>'+box(totals(trackedRanked(p.games)))+'<small>Ranked, soloRanked and teamRanked games. Totals can include imports. Personal picks use one source at a time.</small>':'')+
  '<h3>Tracked results · all modes</h3>'+box(totals(p.games))+'<small>'+newestBattle(p.games)+html(p.logOrigin||'Last update')+' '+dateLabel(p.logged)+' · Up to 2,000 observed battles across modes. Refresh after playing to reduce gaps. Draws excluded from win rate.</small>'+
  '<p>Tracked only. This is not a lifetime win rate. Only battles with a result count.</p><details><summary>Match history by map</summary>'+[...new Set(p.games.map(g=>g.map))].map(m=>line(html(m),totals(p.games.filter(g=>g.map===m)))).join('')+'</details>'+
  '<h3>Manual Ranked log · '+html(tag?'#'+tag:'Guest')+'</h3>'+box(totals(p.manual))+'<small>'+html(state.map)+' · Kept separate to avoid double counting</small>'+resultPanel(p.manual)+'<div class="tabs"><button id="victory">Win</button><button id="defeat">Loss</button><button id="draw">Draw</button><button id="reverse">Undo</button></div>'+
- p.manual.slice(0,6).map(g=>line(html(g.map)+' · '+dateLabel(g.t),g.r)).join('')+'<button class="outline" id="forget">Clear this local profile</button>');
+ p.manual.slice(0,6).map(g=>line(html(g.map)+' · '+dateLabel(g.t),g.r)).join('')+(tag?'<button class="outline" id="guest38">Switch to guest · keep history</button>':'')+'<button class="outline" id="forget">Clear this local profile</button>');
  for(const r of ['victory','defeat','draw','reverse'])$(r).onclick=()=>{
   if(pending||read('bc3tag','')!==tag)return;
   const latest=storedPlayer(tag);
@@ -1412,7 +1437,8 @@ function player(msg='',attempt=''){
   }
   save(storage,latest);player()
  };
- $('forget').onclick=()=>{if(confirm('Clear this profile and both match histories on this device?')){syncSeq++;pending='';localStorage.removeItem(storage);save('bc3tag','');if(state.session?.owner===tag){state.session=null;state.decisions={};log=[]}draw();player()}};
+ if(tag)$('guest38').onclick=()=>{if(pending)return;save('bc3tag','');lastForm=null;draw();player('Guest mode. Select your tag again to reopen saved data.')};
+ $('forget').onclick=()=>{if(confirm('Clear this profile and both match histories on this device?')){syncSeq++;pending='';localStorage.removeItem(storage);lastForm=null;localStorage.removeItem('personal_'+tag);localStorage.removeItem('formSource_'+tag);save('bc3tag','');if(state.session?.owner===tag){state.session=null;state.decisions={};log=[]}draw();player()}};
  $('tag').oninput=sourceLinks;sourceLinks();
  $('showReport37').onclick=()=>performancePanel();
  $('local37').onclick=()=>{
@@ -1433,10 +1459,11 @@ function player(msg='',attempt=''){
   try{player(importPlayer(cleanTag($('tag').value),$('pasteStats').value));grid();featured()}
   catch(e){$('importError').textContent=e.message}
  };
- $('lookup').onclick=resolvePlayer;showCooldown();
+ $('lookup').onclick=()=>resolvePlayer();$('log38').onclick=()=>resolvePlayer(true);showCooldown();
+ $('picks38').onclick=()=>{if(tag)learningPanel();else{$('result').textContent='Sync or use your tag locally first.';$('tag').focus()}};
  $('tag').onkeydown=e=>{if(e.key==='Enter')resolvePlayer()};
- if(!attempt&&p.awaitingLog&&Date.now()-p.checked<5*60e3&&!pending&&Date.now()>=retryAt)$('lookup').textContent='Retry recent matches';
- if(pending){$('local37').disabled=true;$('lookup').disabled=true;$('tag').disabled=true;$('result').textContent='Syncing #'+pending+'…'}
+ if(!attempt&&p.origin==='Synced'&&p.awaitingLog&&Date.now()-p.checked<5*60e3&&!pending&&Date.now()>=retryAt)$('lookup').textContent='Retry recent matches';
+ if(pending){$('log38').disabled=true;$('local37').disabled=true;$('lookup').disabled=true;$('tag').disabled=true;$('result').textContent='Syncing #'+pending+'…'}
  if(attempt&&$('cached'))$('cached').onclick=()=>{save('bc3tag',attempt);grid();featured();player('Saved copy · no live refresh.')}
 }
 $('profile').onclick=()=>player();
@@ -1453,11 +1480,103 @@ const ninjaLink='https://brawltime.ninja/tier-list/ranked';
 function secondary(){
  return [feed.ninja,ninjaSeed].filter(x=>x?.value?.maps&&x.value.bans&&timely(x.checked,72)).sort((a,b)=>Date.parse(b.checked)-Date.parse(a.checked))[0]||null
 }
-function personal(){
- const tag=read('bc3tag',''),p=storedPlayer(tag),age=Date.now()-p.checked;
- const ready=!!(tag&&(!p.sourceTime||timely(p.sourceTime,24))&&p.origin==='Synced'&&age>=0&&age<86400000&&p.info?.brawlers?.length);
- return {ready,enabled:ready&&read('personal_'+tag,false),tag,levels:new Map((p.info?.brawlers||[]).map(b=>[key(b.name),Number(b.power)])),games:(p.manual||[]).filter(g=>Date.now()-g.t<14*864e5||!g.t),recent:trackedRanked(p.games||[]).filter(g=>g.origin==='Synced'&&g.brawler&&timely(String(g.t).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/,'$1-$2-$3T$4:$5:$6'),14*24))}
+// A single source per tag. Keep the draft log separate from general Ranked
+// history. Never let one linked series contribute several rounds.
+function learningRows(p,source,now=Date.now()){
+ const recent=t=>Number.isFinite(t)&&t<=now&&now-t<28*864e5;
+ const decided=r=>r==='victory'||r==='defeat';
+ const seen=new Set(),rows=[];
+ if(source==='Manual'){
+  for(const g of p.manual||[]){
+   if(!g.boardId||!g.pick?.id||!recent(g.t)||!decided(g.r)||seen.has(g.boardId))continue;
+   seen.add(g.boardId);
+   rows.push({t:g.t,id:g.pick.id,map:key(g.map),mode:key(g.mode),win:g.r==='victory',vs:[]})
+  }
+  return rows
+ }
+ const boards=new Map();
+ const signature=(m,mode,a,b)=>[key(m),key(mode),a,b].join('|');
+ for(const d of p.boards||[]){
+  const k=signature(d.map,d.mode,sideKey(d.allies),sideKey(d.enemies));
+  if(!boards.has(k))boards.set(k,[]);
+  boards.get(k).push(d)
+ }
+ const matched=new Set(matchBoards(p).links.filter(x=>x.origin===source).map(x=>x.t));
+ const last=new Map();
+ for(const g of trackedRanked(p.games||[]).slice().reverse()){
+  const t=battleTimeMs(g.t),b=g.board;
+  if(!b||g.origin!==source||!recent(t)||!decided(g.r)||seen.has(t))continue;
+  const k=signature(g.map,b.mode,b.allies,b.enemies);
+  const candidate=boards.get(k)?.some(d=>t>=Math.floor(d.t/1000)*1000&&t<=d.t+1200000);
+  if(candidate&&!matched.has(t))continue;
+  if(!candidate&&t-last.get(k)<1200000)continue;
+  last.set(k,t);seen.add(t);
+  rows.push({t,id:b.id,map:key(g.map),mode:b.mode,win:g.r==='victory',vs:b.enemies.split('.').map(Number),linked:matched.has(t)})
+ }
+ return rows.sort((a,b)=>b.t-a.t)
 }
+let lastForm;
+function personal(force=false){
+ const tag=read('bc3tag',''),now=Date.now(),enabled=!!tag&&read('personal_'+tag,false);
+ if(!force&&!enabled)return {tag,enabled:false};
+ const str=localStorage.getItem('player3_'+tag);
+ const source=read('formSource_'+tag,'Synced');
+ if(lastForm&&lastForm.str===str&&lastForm.user.tag===tag&&lastForm.user.enabled===enabled&&lastForm.user.source===source&&now>=lastForm.user.now&&now-lastForm.user.now<30000)return lastForm.user;
+ const p=storedPlayer(tag);
+ const ready=!!(tag&&p.origin==='Synced'&&p.info?.tag==='#'+tag&&p.sourceTime&&timely(p.sourceTime,24)&&now>=p.checked&&now-p.checked<864e5&&p.info.brawlers?.length);
+ const rows=tag&&(enabled||force)?learningRows(p,source,now):[];
+ const pool=new Map();
+ for(const r of rows){
+  if(!pool.has(r.id))pool.set(r.id,[]);
+  pool.get(r.id).push(r)
+ }
+ const user={tag,enabled,ready,source,now,pool,rows,levels:new Map(ready?p.info.brawlers.map(b=>[key(b.name),Number(b.power)]):[])};
+ lastForm={str,user};
+ return user
+}
+function formSignal(user,id,foes){
+ const all=user.pool.get(id)||[],mode=all.filter(r=>r.mode===key(state.mode));
+ const choices=[['this map',mode.filter(r=>r.map===key(state.map)),5]];
+ for(const f of foes)choices.push(['vs '+f.name+' in '+state.mode,mode.filter(r=>r.vs.includes(f.id)),6]);
+ choices.push([state.mode,mode,8],['all modes',all,12]);
+ // Choose one context. Overlapping samples never stack.
+ const selected=choices.find(([,rows,min])=>rows.length>=min);
+ if(!selected)return null;
+ const [scope,data]=selected,rows=data.slice(0,50);
+ const wins=rows.filter(r=>r.win).length;
+ let net=0,mass=0;
+ for(const r of rows){
+  const w=2**(-(user.now-r.t)/(14*864e5));
+  mass+=w;net+=(r.win?1:-1)*w
+ }
+ const limit={Synced:1.5,Imported:1,Manual:.65}[user.source]||0;
+ const delta=Math.round(100*limit*net/(mass+12))/100;
+ return {delta,scope,wins,n:rows.length,text:'Your form · '+user.source+' · '+scope+' · '+wins+'W '+(rows.length-wins)+'L · '+(delta>0?'+':'')+delta.toFixed(2)+' fit'}
+}
+function learningPanel(){
+ const u=personal(true);
+ if(!u.tag){player('Enter your tag, then sync or use it locally to enable personal picks.');return}
+ const foes=state.slots.slice(9).map(id=>byId.get(id)).filter(Boolean);
+ const stats=[...u.pool].map(([id,rs])=>({b:byId.get(id),count:rs.length,signal:formSignal(u,id,foes)}))
+  .filter(x=>x.b).sort((a,b)=>Number(!!b.signal)-Number(!!a.signal)||b.count-a.count);
+ const active=stats.filter(x=>x.signal?.delta);
+ lab('Personal picks','<div class="row"><b>#'+html(u.tag)+'</b><div class="grow"></div><button id="back38">Player</button></div>'+
+ '<button class="wide '+(u.enabled?'active':'')+'" aria-pressed="'+u.enabled+'" id="toggle38">'+(u.enabled?'On · turn off':'Off · turn on personal picks')+'</button>'+
+ select('source38','Use one result source',['Synced','Imported','Manual'],u.source)+
+ '<small>'+(u.source==='Synced'?'Ranked battles with verified lineups.':u.source==='Imported'?'Unverified file data. Only Ranked battles with matching lineups count.':'Self-reported results with a tagged pick and draft ID.')+' Stays on this device.</small>'+
+ box('<small>LAST 28 DAYS · '+html(state.map)+'</small><h3>'+u.rows.length+' eligible results</h3>'+
+ line('Brawlers with a fit adjustment',active.length)+
+ line('Synced power levels',u.ready?'Available':'Unavailable or old')+
+ '<small>'+(u.enabled?'Applies to your team picks only.':'Preview only. Your draft is unchanged.')+'</small>')+
+ '<details><summary>What counts?</summary><p>Coach uses one sample per brawler, starting with five decisions here, six against a current enemy in this mode, eight in the mode or twelve across modes. Up to 50 results count. Recent games carry more weight. Draws, unresolved drafts and repeated rounds are filtered out.</p><p>Personal fit points are small ranking adjustments. They never raise confidence. Fresh synced power levels can also affect picks. No bans or opponent predictions change.</p></details>'+
+ (stats.length?stats.map(x=>'<div class="item form38">'+face(x.b,true)+'<span><b>'+html(x.b.name)+'</b><small>'+html(x.signal?x.signal.text:x.count+' decisions · more games needed')+'</small></span></div>').join(''):'<p>No eligible games from this source yet. Sync recent battles, import a log or choose Manual after logging a tagged pick.</p>')+
+ '<button class="wide" id="history38">Draft performance</button>');
+ $('toggle38').onclick=()=>{save('personal_'+u.tag,!u.enabled);draw();learningPanel()};
+ $('source38').onchange=e=>{save('formSource_'+u.tag,e.target.value);draw();learningPanel()};
+ $('history38').onclick=()=>performancePanel(u.source);
+ $('back38').onclick=()=>player()
+}
+$('learning38').onclick=learningPanel;
 function adjustments(b,c,ban,opp,plan,record,placements,external,user,favor,risk,current){
  const id=key(b.name),art=b.role==='Artillery';
  const boost=external?.maps[current]?.find(([n])=>key(n)===id)?.[1];
@@ -1481,15 +1600,7 @@ function adjustments(b,c,ban,opp,plan,record,placements,external,user,favor,risk
   const level=user.levels.get(id);
   if(level>=11)favor(1,'Power '+level);
   else if(level>0&&level<10)risk(2,'Power '+level);
-  const games=user.games.filter(g=>g.pick?.id===b.id&&g.r!=='draw').slice(0,50);
-  const tracked=user.recent.filter(g=>key(g.brawler)===id&&g.r!=='draw').slice(0,50);
-  if(tracked.length>=10){
-   const delta=(tracked.filter(g=>g.r==='victory').length-tracked.length/2)*4/(tracked.length+20);
-   if(delta)(delta>0?favor:risk)(Math.abs(delta),'Your Ranked form · '+tracked.length+' tracked decisions')
-  }else if(games.length>=10){
-   const delta=(games.filter(g=>g.r==='victory').length-games.length/2)*4/(games.length+20);
-   if(delta)(delta>0?favor:risk)(Math.abs(delta),'Your form · '+games.length+' logged decisions')
-  }
+
  }
 }
 const drillDeck=[
@@ -1557,10 +1668,10 @@ function planner(){
  '<h3>Suggested bans</h3>'+banSource(true)+(picks.map(x=>'<button class="item wide" data-ban34="'+x.b.id+'">'+face(x.b)+'<span>'+html(x.b.name)+evidenceLabel(x)+'<small>'+html(x.why.slice(-4).join(' · ')||x.b.role)+'</small></span>＋</button>').join('')||'All ban slots filled.')+
  '<h3>Your team'+(plan&&group.length<3?' + plan':'')+'</h3>'+coverage(plan&&group.length<3?[...group,plan]:group)+'<h3>Opponent</h3>'+coverage(team(9))+
  '<p>Role estimates count brawlers covering each job. A zero suggests a gap.</p><h3>Personal picks</h3>'+
- (user.ready?'<button class="wide" id="personal34">'+(user.enabled?'On · disable':'Off · enable')+' for #'+html(user.tag)+'</button><p>Weights synced power levels and up to 50 tracked Ranked decisions per brawler over 14 days. Uses your manual results instead if fewer than 10 tracked. Requires 10 decisions.</p>':'<p>Off until a synced profile with power levels is less than 24 hours old. Open Player to sync.</p>'));
+ '<button class="wide" id="personal34">'+(user.enabled?'On · '+html(user.source):'Configure personal picks')+'</button>');
  $('side34').onclick=()=>{$('first').onclick();planner()};
  $('protect34').onchange=e=>{change(()=>state.plan=findB(e.target.value)?.id||null);planner()};
- if(user.ready)$('personal34').onclick=()=>{save('personal_'+user.tag,!user.enabled);draw();planner()};
+ $('personal34').onclick=learningPanel;
  $('body').onclick=e=>{const id=e.target.closest('[data-ban34]')?.dataset.ban34;if(id){assign(Number(id),ix);planner()}}
 }
 function movements(a,b){
@@ -1596,7 +1707,7 @@ applyStars();
 statusDot();
 if(typeof location!=='undefined'){refreshFeed();setInterval(refreshFeed,3600000);let lastEvidence='';
  const recheck=()=>{
-  const stamp=[fresh('ranked'),fresh('bans'),secondary()?.checked,mapBans()?.checked,timely(feed.ranked?.checked,12),timely(secondary()?.checked,48),timely(mapBans()?.checked,48),personal().enabled].join('/');
+  const stamp=[fresh('ranked'),fresh('bans'),secondary()?.checked,mapBans()?.checked,timely(feed.ranked?.checked,12),timely(secondary()?.checked,48),timely(mapBans()?.checked,48),read('personal_'+read('bc3tag',''),false),Math.floor(Date.now()/3600000)].join('/');
   if(lastEvidence!==stamp){grid();featured();lastEvidence=stamp;
    if(modal.open&&['Ban options','Your pick options','Opponent threats'].includes($('title').textContent))$('coach').onclick()
   }

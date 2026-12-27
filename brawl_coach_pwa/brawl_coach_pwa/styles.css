@@ -512,3 +512,13 @@ dialog .line .square{width:38px;height:38px}
 #logFile37{font-size:13px}
 .lab [data-source37]{min-width:0;font-variant-numeric:tabular-nums}
 @media(max-width:420px){.lab [data-source37]{padding:4px 2px;font-size:12px}.results37{padding:10px}.results37 h3{font-size:19px}.results37 .stat{font-size:12px}}
+
+/* Personal pick evidence */
+.lab .form38{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #352b47}
+.form38 .face{width:42px;height:42px;flex:none;border-radius:7px}
+.form38 span{flex:1;min-width:0}
+.form38 small{display:block;margin-top:3px}
+#picks38{margin:0 0 14px}
+#back38{padding:6px 14px}
+#toggle38{font-weight:700}
+#log38,#local37{margin-top:7px}
