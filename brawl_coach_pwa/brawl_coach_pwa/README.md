@@ -1,4 +1,4 @@
-# Brawl Coach 3.8
+# Brawl Coach 3.8.1
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
 
@@ -7,7 +7,7 @@ Open the installed app online, then close and reopen it to refresh the offline s
 Player → Personal picks enables local adjustments for the selected player. Choose one source at a time. Synced is the default. Imported results and self-reported tagged decisions require explicit selection. No new player results are shared with the repository. Switch to guest to leave a profile without removing it.
 
 - Sync battles only checks recent results independently of profile availability. A profile timestamp can be in seconds, milliseconds or ISO format. A missing or old timestamp never activates power-level scoring. A historical profile can be displayed separately from new battle results. The time of retrieval is distinct from the newest battle.
-- Synced and imported results require Ranked mode, a matching player and a complete lineup. Excluded and unresolved drafts stay out of personal fit. Repeats with the same map and lineups within 20 minutes are grouped. A linked game takes precedence over repeated rounds of its draft. Manual entries require an identified draft and pick.
+- Synced and imported results require Ranked mode, a matching player and an identified pick. Only full lineups count for matchup scoring and draft links. Missing picks on the latest 25 incomplete synced results can be filled in under Personal picks for Manual scoring only. Excluded and unresolved drafts stay out of personal fit. Repeats with the same map and lineups within 20 minutes are grouped. A linked game takes precedence over repeated rounds of its draft. Manual entries require an identified draft and pick.
 - The most recent 28 days qualify. Coach considers up to 50 wins or losses for a single brawler. Minimum counts are 5 on this map, 6 against a specific current opponent in the mode, 8 in the mode or 12 overall. The first qualifying context is used once. A result loses half its weight every 14 days. Twelve neutral observations reduce the impact of small samples.
 - A personal adjustment is bounded by 1.5 fit points for synced results, 1 point for imports and 0.65 for manual records. It cannot raise evidence confidence or promote an unsafe pick. Power levels use a separate 24-hour check. Results never change ban scores or draft predictions for opponents. These are heuristic weights, with no established win-rate improvement.
 
