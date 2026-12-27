@@ -1,6 +1,14 @@
-# Brawl Coach 3.8.1
+# Brawl Coach 3.9
 
 Open the installed app online, then close and reopen it to refresh the offline shell. Preserve the existing URL and site data to keep local drafts, pins and imports.
+
+## V3.9 outcome review
+
+Open Tools → Draft performance after syncing. The default window is 28 days. This map covers the selected map and mode across saved history. Filter by engine version to separate releases. Each source stays separate. Only wins and losses with a recorded recommendation and unique draft ID count in the top-three review. Manual results are self-reported and may include incomplete drafts. Games with no recommendation snapshot cannot measure Coach performance.
+
+The report shows the observed win rate and a 95% Wilson interval. Results are observational and can reflect player skill, opponents, queues and balance changes. The displayed percentage-point comparison requires 10 decisions per group. A map watchlist flag requires 8 picks across 3 play days and 10 other top-three selections on the same map, mode and version. Both chronological halves must be below the comparison group and the overall shortfall must be at least 10 percentage points. Flags never apply an extra scoring penalty.
+
+Starting with 3.9, each snapshot includes the top three with personal form removed. This retains power-level effects and safety rules. The report shows when recent form changed the ranking and the record for newly promoted picks that were played. No outcomes are assigned to unplayed alternatives.
 
 ## V3.8 personal picks
 

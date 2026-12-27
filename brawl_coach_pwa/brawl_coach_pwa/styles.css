@@ -522,3 +522,11 @@ dialog .line .square{width:38px;height:38px}
 #back38{padding:6px 14px}
 #toggle38{font-weight:700}
 #log38,#local37{margin-top:7px}
+.filters39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.filters39 select{min-width:0;width:100%}
+.outcome39 meter{display:block;width:100%;height:9px;margin:0 0 8px;appearance:none;background:#141023;border:none;border-radius:8px}
+.outcome39 meter::-webkit-meter-bar{background:#141023;border:0}
+.outcome39 meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#8952ee,#dcc1ff);border-radius:8px}
+.outcome39 meter::-moz-meter-bar{background:#b992ff}
+.outcome39 .stat,.review37 .stat{flex-wrap:wrap;gap:4px}
+@media(max-width:355px){.filters39{grid-template-columns:1fr}}

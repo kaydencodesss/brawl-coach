@@ -140,6 +140,29 @@ for(const m of rotation()){
 }
 delete feed.ninja;state.rank='Blend';
 console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed');
+// Synthetic outcomes only. No scores or records are injected into a shipped profile.
+{
+ const now=Date.now(),a=findB('Spike').id,b=findB('Colt').id,c=findB('Nita').id,d=findB('Carl').id;
+ const game=(i,id,won)=>({boardId:'test'+i,r:won?'victory':'defeat',mode:'Brawl Ball',map:'Sneaky Fields',t:now-(i+1)*864e5,pick:{v:'3.9',id,top:[a,b,c],noForm:[d,b,c]}});
+ const sample=Array.from({length:8},(_,i)=>game(i,a,i%4===0));
+ const rest=Array.from({length:10},(_,i)=>game(i+8,b,i<7));
+ const group=[...sample,...rest],watch=list=>mapReview39(decisions39(list)).filter(x=>x.flag);
+ assert.equal(watch(group).length,1);assert.equal(watch(group)[0].gap,-45);
+ assert.equal(watch(group.slice(1)).length,0);
+ assert.equal(watch(group.slice(0,-1)).length,0);
+ assert.equal(watch(group.map(x=>({...x,t:now-100}))).length,0);
+ assert.equal(watch([...sample,...rest.map(x=>({...x,map:'Pinball Dreams'}))]).length,0);
+ assert.equal(watch([...sample,...rest.map(x=>({...x,pick:{...x.pick,v:'3.8'}}))]).length,0);
+ assert.equal(watch([...sample.map((x,i)=>({...x,r:i<4?'victory':'defeat'})),...rest]).length,0);
+ assert.equal(decisions39([...group,group[0],{...game(20,d,false),r:'draw'}, {...game(21,d,false),boardId:null}]).length,18);
+ assert.equal(rate39(group).range,'29–71%');
+ assert.equal(rate39([]).text,'No decisions');
+ const rendered=outcomes39([...group,game(30,d,true)]);
+ assert(rendered.includes('Map watchlist · 1'));assert(rendered.includes('2W 6L · 25.0%'));
+ assert(rendered.includes('1W 0L · 100.0%'));assert(rendered.includes('18 of 19')===false);
+ assert(rendered.includes('19 of 19'));
+ console.log('V3.9 repeated shortfall, map and version isolation, noisy samples, intervals and rank shifts passed')
+}
 // Frozen, synthetic fixtures. These never enter a user's history.
 {
  const old=JSON.stringify(state),savedWeight=weight;
@@ -150,7 +173,7 @@ console.log('V3.6 risk, confidence, map bans, expiry and Masters checks passed')
  for(const i of order())assign(findB(actors[i-6]).id,i);
  const p=storedPlayer('PYY');assert.equal(p.boards.length,1);
  const snap=p.boards[0],start=snap.t;
- assert.equal(snap.choices.length,3);assert.deepEqual(snap.choices[0].top,firstThree);
+ assert.equal(snap.choices.length,3);assert.deepEqual(snap.choices[0].top,firstThree);assert.equal(snap.choices[0].v,"3.9");assert.deepEqual(snap.choices[0].noForm,firstThree);
  assert.deepEqual(snap.choices.map(x=>x.position),[1,4,5]);
  $('undo').onclick();assert.equal(storedPlayer('PYY').boards.length,0);
  assign(findB('Nita').id);$('reset').onclick();

@@ -115,7 +115,8 @@ function pickHistory(){
 function captureDecision(i,id){
  const options=analysis(),chosen=options.find(x=>x.b.id===id);
  if(!chosen)return null;
- return {v:'3.8',personalDelta:chosen.personalDelta,before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
+ const noForm=options.slice().sort((a,b)=>Number(a.unsafe)-Number(b.unsafe)||b.beforeForm-a.beforeForm||a.b.name.localeCompare(b.b.name)).slice(0,3).map(x=>x.b.id);
+ return {v:'3.9',noForm,personalDelta:chosen.personalDelta,before:draftKey(i),id,top:options.slice(0,3).map(x=>x.b.id),
   position:order().indexOf(i)+1,rank:state.rank,level:chosen.evidence.level,
   basis:chosen.rows.length?'CSV':chosen.extra&&chosen.primary?'Two sources':chosen.primary?'BrawlZone':chosen.extra?'Ninja':'Tactical',
   reason:chosen.why[0]||chosen.b.role,risk:chosen.risks.at(-1)||'',at:Date.now()}
@@ -131,7 +132,7 @@ function registerBoard(){
  const p=storedPlayer(run.owner);
  const boards=p.boards||[],old=boards.find(d=>d.id===run.id);
  if(old?.dismissed||old?.locked||old&&matchBoards(p).links.some(g=>g.boardId===old.id))return;
- const choices=pickHistory().filter(d=>['3.7','3.8'].includes(d.v));
+ const choices=pickHistory().filter(d=>['3.7','3.8','3.9'].includes(d.v));
  const complete=state.slots.slice(6).every(Boolean)&&choices.length===3;
  if(!old&&!complete)return;
  const rest=boards.filter(d=>d.id!==run.id);
@@ -213,14 +214,75 @@ function matchSummary(p){
  const reviews=waiting.filter(row=>row.hits.length).length;
  return p.boards?.length?' Draft performance · '+links.length+' linked'+(reviews?' · '+reviews+' need review':'')+'.':''
 }
+// Outcome review uses frozen recommendations only. Never reconstruct a suggestion from a later battle.
+function decisions39(rows){
+ const seen=new Set();
+ return rows.filter(g=>{
+  if(!g.boardId||seen.has(g.boardId)||!['victory','defeat'].includes(g.r)||!g.pick?.id||g.pick.top?.length!==3||!Number.isFinite(g.t)||g.t>Date.now())return false;
+  seen.add(g.boardId);return true
+ })
+}
+function rate39(a){
+ const w=a.filter(g=>g.r==='victory').length,n=a.length;
+ if(!n)return {n,w,text:'No decisions'};
+ const p=w/n,z=1.96,k=z*z/n,mid=(p+k/2)/(1+k),half=z*Math.sqrt((p*(1-p)+k/4)/n)/(1+k);
+ return {n,w,p,text:w+'W '+(n-w)+'L · '+(100*p).toFixed(1)+'%',range:Math.round(100*(mid-half))+'–'+Math.round(100*(mid+half))+'%'}
+}
+function mapReview39(data){
+ const maps=new Map(),report=[];
+ for(const g of data){
+  if(!g.pick.top.includes(g.pick.id)||!key(g.map)||!key(g.mode))continue;
+  const k=[g.pick.v,key(g.mode),key(g.map)].join('|');
+  if(!maps.has(k))maps.set(k,[]);
+  maps.get(k).push(g)
+ }
+ for(const games of maps.values()){
+  games.sort((a,b)=>a.t-b.t);
+  for(const id of new Set(games.map(g=>g.pick.id))){
+   const own=games.filter(g=>g.pick.id===id),others=games.filter(g=>g.pick.id!==id);
+   const sample=rate39(own),base=rate39(others);
+   const split=Math.floor(own.length/2),early=rate39(own.slice(0,split)),late=rate39(own.slice(split));
+   const days=new Set(own.map(g=>new Date(g.t).toDateString())).size;
+   const ready=days>=3&&sample.n>=8&&base.n>=10;
+   const gap=ready?Math.round(1000*(sample.p-base.p))/10:null;
+   const flag=ready&&10*(base.w*sample.n-sample.w*base.n)>=sample.n*base.n&&early.p<base.p&&late.p<base.p;
+   const g=own[0];
+   report.push({id,map:g.map,mode:g.mode,v:g.pick.v,days,sample,base,early,late,gap,ready,flag})
+  }
+ }
+ return report.sort((a,b)=>Number(b.flag)-Number(a.flag)||Number(b.ready)-Number(a.ready)||(a.gap??0)-(b.gap??0)||b.sample.n-a.sample.n)
+}
+function outcomes39(rows){
+ const data=decisions39(rows),rank=g=>g.pick.top.indexOf(g.pick.id);
+ const groups=[['First choice',data.filter(g=>rank(g)===0)],['Second or third',data.filter(g=>rank(g)>0)],['Outside top 3',data.filter(g=>rank(g)<0)]];
+ const top=rate39(data.filter(g=>rank(g)>=0)),other=rate39(groups[2][1]);
+ const compare=top.n>=10&&other.n>=10;
+ const diff=compare?Math.round(1000*(top.p-other.p))/10:0;
+ const report=mapReview39(data),alerts=report.filter(x=>x.flag),ready=report.filter(x=>x.ready);
+ const newer=data.filter(g=>Array.isArray(g.pick.noForm)),shift=newer.filter(g=>g.pick.noForm.join()!==g.pick.top.join());
+ const card=x=>'<details class="review37"><summary>'+html(byId.get(x.id)?.name||'Unknown')+' · '+html(x.map)+' · '+x.sample.text+'</summary>'+
+ '<small>V'+html(x.v)+' · '+html(x.mode)+' · '+x.days+' play days</small>'+
+ line('Other top 3 picks',x.base.text)+
+ (x.ready?line('Gap',x.gap+' pp')+line('Earlier half',x.early.text)+line('Later half',x.late.text):
+ '<p>Still needed · '+[x.sample.n<8?8-x.sample.n+' more picks here':'',x.base.n<10?10-x.base.n+' other top 3 picks':'',x.days<3?3-x.days+' more play days':''].filter(Boolean).join(' · ')+'</p>')+
+ '</details>';
+ return '<section class="results37 outcome39"><small>TOP 3 WIN RATE · '+top.n+' DECISIONS</small><h3>'+top.text+'</h3>'+
+ (top.n?'<small>95% interval · '+top.range+(top.n<20?' · Small sample':'')+'</small>':'<p>Complete a draft in order with your tag selected, then sync after playing. Battle logs alone cannot tell us what Coach suggested.</p>')+
+ groups.map(([label,list])=>{const r=rate39(list);return line(label,r.text)+(r.n?'<meter min="0" max="100" aria-label="'+label+' win percentage" value="'+100*r.p+'"></meter>':'')}).join('')+
+ '<p>'+(compare?'Top 3 vs outside · '+(diff>0?'+':'')+diff+' percentage points.':'Comparison unlocks at 10 decisions per group.')+' '+(rows.length-data.length)+' skipped. Draws and duplicate or incomplete records stay out. These are observed outcomes, not proof that advice caused a win.</p></section>'+
+ '<h3>Map watchlist · '+alerts.length+'</h3>'+
+ (alerts.length?alerts.map(card).join(''):'<p>'+(ready.length?'No repeated shortfall in the comparisons available.':'Collecting results for same-map comparisons.')+'</p>')+
+ '<details><summary>Review progress · '+report.length+' map and brawler pairs</summary><p>Each comparison uses your other top 3 choices on that map, mode and Coach version. A review flag needs 8 decisions across 3 days, 10 comparison games, a gap of at least 10 percentage points and both chronological halves below the comparison rate. Flags prompt review only. Opponents and pick order can differ.</p>'+
+ report.filter(x=>!x.flag).map(card).join('')+'</details>'+
+ '<details><summary>Did personal form change the list?</summary><p>V3.9 saves a second ranking with recent form removed and power levels unchanged. The game result belongs only to the pick you played.</p>'+
+ line('Top 3 order changed',shift.length+' of '+newer.length)+line('Played a new entry',rate39(shift.filter(g=>rank(g)>=0&&!g.pick.noForm.includes(g.pick.id))).text)+
+ '<p>The 95% Wilson interval shows uncertainty in the observed top 3 win rate. Games from the same session can be correlated.</p></details>'
+}
 function reportRows(rows){
- const tagged=rows.filter(g=>['3.7','3.8'].includes(g.pick?.v));
- const top=g=>g.pick.top.includes(g.pick.id);
+ const tagged=rows.filter(g=>['3.7','3.8','3.9'].includes(g.pick?.v));
  const group=(name,fn)=>{const items=tagged.filter(fn);return line(name,items.length?totals(items):'—')};
  const split=fn=>[...new Set(tagged.map(fn))].map(k=>group(html(k),g=>fn(g)===k)).join('');
- return '<section class="results37"><small>V3.7–3.8 · '+tagged.length+(tagged.length===1?' recorded pick':' recorded picks')+'</small><h3>'+html(totals(tagged))+'</h3>'+
- group('First suggestion',g=>g.pick.top[0]===g.pick.id)+group('Any top 3',top)+group('Outside top 3',g=>!top(g))+
- '<p>First suggestions are included in the top three. Draws count separately. '+(tagged.length<20?'Small sample. ':'')+'These results cannot show that a pick caused a win.</p></section>'+
+ return '<small>'+tagged.length+(tagged.length===1?' recorded pick':' recorded picks')+' · '+html(totals(tagged))+'</small>'+outcomes39(tagged)+
  (tagged.length?'<details><summary>Pick order &amp; evidence</summary>'+group('First pick',g=>g.pick.position===1)+group('Picks 2–5',g=>g.pick.position>1&&g.pick.position<6)+group('Last pick',g=>g.pick.position===6)+split(g=>g.pick.level+' confidence')+split(g=>g.pick.rank+' setting')+'</details>'+
  '<details><summary>By map &amp; brawler</summary>'+split(g=>g.map)+split(g=>byId.get(g.pick.id)?.name||'Unknown')+'</details>':'')+
  '<h3>Pick history</h3>'+(tagged.slice(0,30).map(g=>{
@@ -228,21 +290,21 @@ function reportRows(rows){
   return '<details class="review37"><summary>'+html(b?.name||'Unknown')+' · '+html(g.map)+' · '+html(g.r)+'</summary>'+
   '<small>'+dateLabel(g.t)+' · Pick '+x.position+' · '+html(x.rank)+' · '+(g.confirmed?'User linked':html(g.origin||'Manual'))+'</small>'+
   '<p>Top 3 · '+html(x.top.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p><p>'+html(x.level+' confidence · '+x.basis+' · '+x.reason)+'</p>'+
-  (x.personalDelta?'<p>Personal fit · '+(x.personalDelta>0?'+':'')+html(x.personalDelta)+'</p>':'')+(x.risk?'<p class="risk">'+html(x.risk)+'</p>':'')+(g.boardId?'<button class="outline" data-hide37="'+html(g.boardId)+'">Exclude this draft</button>':'')+'</details>'
+  (x.personalDelta?'<p>Personal fit · '+(x.personalDelta>0?'+':'')+html(x.personalDelta)+'</p>':'')+(x.risk?'<p class="risk">'+html(x.risk)+'</p>':'')+(x.noForm&&x.noForm.join()!==x.top.join()?'<p>Without recent form · '+html(x.noForm.map(i=>byId.get(i)?.name||'?').join(' / '))+'</p>':'')+(g.boardId&&g.origin?'<button class="outline" data-hide37="'+html(g.boardId)+'">Exclude this draft</button>':'')+'</details>'
  }).join('')||'<p>Enter all six picks in order with a saved tag, then sync or import the battle log. You can also tag your own result under Player.</p>')
 }
-function performancePanel(source='',scope='All time'){
+function performancePanel(source='',scope='Last 28 days',version='All versions'){
  const tag=read('bc3tag',''),p=storedPlayer(tag),{links,waiting}=matchBoards(p);
- const manual=p.manual.filter(g=>['3.7','3.8'].includes(g.pick?.v));
+ const manual=p.manual.filter(g=>['3.7','3.8','3.9'].includes(g.pick?.v));
  source=source||(links.some(x=>x.origin==='Synced')?'Synced':links.length?'Imported':manual.length||!tag?'Manual':'Synced');
  const pool=source==='Manual'?manual:links.filter(x=>x.origin===source);
- const rows=pool.filter(x=>scope==='All time'||(scope==='This map'?key(x.map)===key(state.map):x.t>=Date.now()-7*864e5));
+ const rows=pool.filter(x=>(version==='All versions'||'V'+x.pick.v===version)&&(scope==='All time'||(scope==='This map'?key(x.map)===key(state.map)&&key(x.mode)===key(state.mode):x.t>=Date.now()-(scope==='Last 7 days'?7:28)*864e5)));
  const pendingRows=waiting.filter(({d,hits})=>hits.length||Date.now()-d.t<864e5);
  const review=waiting.filter(x=>x.hits.length);
  lab('Draft performance','<div class="row"><b>'+html(tag?'#'+tag:'Guest')+'</b><div class="grow"></div><button id="goPlayer37" class="outline">Player &amp; sync</button></div>'+
  '<div class="tabs">'+['Synced','Imported','Manual'].map(s=>'<button data-source37="'+s+'" class="'+(source===s?'active':'')+'">'+s+' · '+(s==='Manual'?manual.length:links.filter(x=>x.origin===s).length)+'</button>').join('')+'</div>'+
- select('scope37','Show results',['All time','Last 7 days','This map'],scope)+
- '<small>'+(source==='Manual'?'Self-reported results with a tagged pick.':source==='Imported'?'Matched to imported logs. Files cannot be independently verified.':'Matches from provider sync only.')+' Each source is separate. Counts on tabs cover all time.</small>'+
+ '<div class="filters39">'+select('scope37','Show results',['Last 28 days','Last 7 days','This map','All time'],scope)+select('version39','Coach version',['All versions','V3.9','V3.8','V3.7'],version)+'</div>'+
+ '<small>'+(source==='Manual'?'Self-reported results with a tagged pick.':source==='Imported'?'Matched to imported logs. Files cannot be independently verified.':'Matches from provider sync only.')+' Each source is separate. Tabs count all saved results. This map covers all saved dates.</small>'+
  (tag?'<details'+(review.length?' open':'')+'><summary>'+pendingRows.length+' pending · '+review.length+' need review</summary>'+
  '<p>Automatic links require the same player, map, mode and both teams in a Ranked battle within 20 minutes after a complete draft. Multiple matches require you to choose one. Each draft counts once. Unmatched boards appear for 24 hours.</p>'+
  [...review,...pendingRows.filter(x=>!x.hits.length)].map(({d,hits})=>'<p><b>'+html(d.map)+'</b> · '+dateLabel(d.t)+'</p>'+
@@ -250,11 +312,12 @@ function performancePanel(source='',scope='All time'){
  '<button class="outline" data-hide37="'+html(d.id)+'">Exclude this draft</button>').join('')+'</details>':'<p>Save your tag in Player before drafting to match battles automatically.</p>')+
  reportRows(rows));
  $('goPlayer37').onclick=()=>player();
- $('scope37').onchange=e=>performancePanel(source,e.target.value);
+ $('scope37').onchange=e=>performancePanel(source,e.target.value,version);
+ $('version39').onchange=e=>performancePanel(source,scope,e.target.value);
  $('body').onclick=e=>{
   const el=e.target.closest('[data-source37],[data-choose37],[data-hide37]');if(!el)return;
   const a=el.dataset;
-  if(a.source37)return performancePanel(a.source37,scope);
+  if(a.source37)return performancePanel(a.source37,scope,version);
   const latest=storedPlayer(tag),board=latest.boards?.find(d=>d.id===(a.choose37||a.hide37));
   if(!board||read('bc3tag','')!==tag||pending)return;
   if(a.hide37){
@@ -265,13 +328,13 @@ function performancePanel(source='',scope='All time'){
    if(!match)return;
    board.locked=match.t;source=match.origin
   }
-  save('player3_'+tag,latest);performancePanel(source,scope)
+  save('player3_'+tag,latest);performancePanel(source,scope,version)
  }
 }
 $('performance37').onclick=()=>performancePanel();
 
 function resultPanel(log){
- const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7','3.8'].includes(g.pick?.v));
+ const scored=log.filter(g=>['3.3','3.4','3.5','3.6','3.7','3.8','3.9'].includes(g.pick?.v));
  const top=scored.filter(g=>g.pick.top.includes(g.pick.id)),other=scored.filter(g=>!g.pick.top.includes(g.pick.id));
  const choices=state.session&&state.session.owner!==read('bc3tag','')?[]:pickHistory();
  return (choices.length?'<label>Your brawler<select id="played"><option value="">Log without a pick</option>'+choices.map(d=>'<option value="'+d.id+'">'+html(byId.get(d.id)?.name)+' · '+(d.top.includes(d.id)?'Top 3':'Outside top 3')+'</option>').join('')+'</select></label>':'<p>Enter picks in draft order to compare results.</p>')+
@@ -885,12 +948,13 @@ function analysis(all=false){
  const unsafe=!ban&&guardrails(b,ctx,record,placements,risk);
  const signal=!ban&&!opp&&user.enabled?formSignal(user,b.id,foes):null;
  const evidence=assess({record,placements,ban,localBan:localRate?local:null,boost:why.some(s=>s.startsWith('Ninja · +')),hits:seen.size,total:rivals.length,unsafe,loss:loss||(!ban&&risks.some(r=>/Dive picks|Unfavorable|Weak recent|Missing |No teammate|still draft a hard|Open map counter/.test(r))),custom:info.rows.length});
+ const beforeForm=score;
  const personalDelta=signal&&!unsafe&&(!loss||signal.delta<0)?signal.delta:0;
  if(personalDelta)(personalDelta>0?favor:risk)(Math.abs(personalDelta),signal.text);
  if(pos>=0)why.push(role+' for '+state.mode);
  const primary=!!(seen.size||record||freq||placements.length||why.some(s=>/^(Favorable vs |Trio )/.test(s))||risks.some(s=>/^(Unfavorable vs |Open map counter)/.test(s)));
  const extra=why.some(s=>s.startsWith('Ninja ·'));
- return {b,why,risks,score,primary,extra,evidence,unsafe,personalDelta,...info}
+ return {b,why,risks,score,beforeForm,primary,extra,evidence,unsafe,personalDelta,...info}
  }).sort((a,b)=>Number(a.unsafe)-Number(b.unsafe)||b.score-a.score||a.b.name.localeCompare(b.b.name))
 }
 function riskNotes(list,i){
@@ -948,7 +1012,7 @@ function parseCsv(text){
  })
 }
 $('settings').onclick=()=>{
- panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.8.1 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
+ panel('Data & settings','<b>'+roster.length+' brawlers · '+html(source)+'</b><p>Catalog and portraits from <a href="https://brawlify.com/brawlers" target="_blank" rel="noopener">Brawlify</a>. Maps include older maps. These lists do not confirm current Ranked availability.</p><button class="outline" id="stars">Pause falling stars</button><button class="outline" id="art">'+(images?'Use initials instead of portraits':'Show portraits')+'</button><h3>Season 52 · December 2026</h3><p>The 24-map list comes from <a href="https://brawlhub.co/ranked/ranked-brawl-stars-guide/" target="_blank" rel="noopener">BrawlHub</a> and <a href="https://brawlzone.net/ranked" target="_blank" rel="noopener">BrawlZone</a>. The map picker includes a December fallback. Blend uses overall map results, high-rank placements and Mythic+ bans. All Ranked uses overall map data. Mythic, Legendary and Masters use their bracket placements when available. Masters includes Pro. Bracket views retain all-rank matchups, trios and map context. Diamond requires CSV. Imported map rows take priority.</p><button id="sampleSwitch" class="outline">'+(weight?'Turn off Ranked weighting':'Use Ranked weighting')+'</button><h3>Imported Ranked statistics</h3>'+select('rank','Rank sample',['Blend','All Ranked','Diamond','Mythic','Legendary','Masters'],state.rank)+'<p>For CSV imports, Blend equally weights overall and Legendary/Masters results when both are available. Small samples are adjusted toward 50% for sorting. See Status for data coverage.</p><b>'+stats.length+' rows on this device</b><p>Use one source and date range per file. Import replaces prior stats. No uploads to a server.</p><a href="stats-template.csv" download>CSV template</a><button id="import" class="primary">Import CSV</button>'+(stats.length?'<button id="export" class="outline">Export CSV</button><button id="delete" class="outline">Clear imported stats</button>':'')+'<p>Brawl Coach V3.9 · Unofficial fan content. This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell’s Fan Content Policy</a>.</p>');
  $('sampleSwitch').onclick=()=>{weight=!weight;save('bc3weight',weight);draw();closePanel();notify(weight?'Ranked weighting enabled':'Sample bonus off')};
  $('rank').onchange=()=>{state.rank=$('rank').value;draw()};
  const motion=$('stars');
@@ -1611,7 +1675,7 @@ function learningPanel(){
  '<small>'+(u.enabled?'Applies to your team picks only.':'Preview only. Your draft is unchanged.')+'</small>')+
  review+
  '<details><summary>What counts?</summary><p>Only complete lineups inform matchups or link to saved drafts. Missing modes count toward overall form only.</p><p>Coach uses one sample per brawler, starting with five decisions here, six against a current enemy in this mode, eight in the mode or twelve across modes. Up to 50 results count. Recent games carry more weight. Draws, unresolved drafts and repeated rounds are filtered out.</p><p>Personal fit points are small ranking adjustments. They never raise confidence. Fresh synced power levels can also affect picks. No bans or opponent predictions change.</p></details>'+
- (stats.length?stats.map(x=>'<div class="item form38">'+face(x.b,true)+'<span><b>'+html(x.b.name)+'</b><small>'+html(x.signal?x.signal.text:x.count+' decisions · more games needed')+'</small></span></div>').join(''):'<p>No eligible games from this source yet. Sync recent battles, import a log or choose Manual after logging a tagged pick.</p>')+
+ (stats.length?stats.map(x=>'<div class="item form38">'+face(x.b,true)+'<span><b>'+html(x.b.name)+'</b><small>'+html(x.signal?x.signal.text:x.count+(x.count===1?' decision':' decisions')+' · more games needed')+'</small></span></div>').join(''):'<p>No eligible games from this source yet. Sync recent battles, import a log or choose Manual after logging a tagged pick.</p>')+
  '<button class="wide" id="history38">Draft performance</button>');
  if(review)$('saveMissing').onclick=()=>{
   const p=storedPlayer(u.tag);
